@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase/server.ts';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { Field, Notice } from '@/components/ui.tsx';
+import { LogoIcon } from '@/components/icons.tsx';
 import { acceptAsCurrentUser, joinWithNewAccount } from './actions.ts';
 
 export const metadata = { title: 'Join' };
@@ -19,7 +20,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
 
   return (
     <div className="mx-auto max-w-md p-4 py-10">
-      <div className="mb-4 text-center text-4xl" aria-hidden>🌳</div>
+      <LogoIcon className="mx-auto mb-4 block text-4xl" aria-hidden />
       {inv && !inv.email && !inv.accepted ? (
         <Notice tone="amber">This invitation link is out of date. Ask the school to send you a new one.</Notice>
       ) : !inv || inv.expired || inv.accepted ? (

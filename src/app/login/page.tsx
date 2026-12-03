@@ -4,6 +4,7 @@ import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { Field, Notice } from '@/components/ui.tsx';
 import { env } from '@/lib/env.ts';
 import { DEMO_ACCOUNTS } from '@/lib/demo.ts';
+import { LogoIcon } from '@/components/icons.tsx';
 import { login, demoLogin } from './actions.ts';
 
 export const metadata = { title: 'Sign in' };
@@ -14,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 p-4">
       <div className="text-center">
-        <div className="text-4xl" aria-hidden>🌳</div>
+        <LogoIcon className="mx-auto text-4xl" aria-hidden />
         <h1 className="h1 mt-2">KidHub</h1>
         <p className="muted">Attendance, daily reports, billing, messaging and live video in one app.</p>
       </div>

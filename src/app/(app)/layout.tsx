@@ -4,43 +4,44 @@ import { AppNav, type NavItem } from '@/components/AppNav.tsx';
 import { signOut } from '../actions.ts';
 import { SchoolSwitcher } from '@/components/SchoolSwitcher.tsx';
 import { Avatar } from '@/components/ui.tsx';
+import { LogoIcon } from '@/components/icons.tsx';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireUser();
 
   const staff: NavItem[] = !ctx.isStaff ? [] : [
-    { href: '/dashboard', label: 'Today', icon: '🏠' },
-    { href: '/attendance', label: 'Attendance', icon: '✅' },
-    { href: '/log', label: 'Care log', icon: '📝' },
-    { href: '/children', label: 'Children', icon: '🧒' },
-    { href: '/packets', label: 'Packet Generator', icon: '📄' },
-    { href: '/messages', label: 'Messages', icon: '💬' },
-    { href: '/announcements', label: 'Announcements', icon: '📣' },
-    { href: '/staff', label: 'Staff', icon: '👩‍🏫' },
+    { href: '/dashboard', label: 'Today', icon: 'home' },
+    { href: '/attendance', label: 'Attendance', icon: 'check' },
+    { href: '/log', label: 'Care log', icon: 'notepad' },
+    { href: '/children', label: 'Children', icon: 'child' },
+    { href: '/packets', label: 'Packet Generator', icon: 'document' },
+    { href: '/messages', label: 'Messages', icon: 'chat' },
+    { href: '/announcements', label: 'Announcements', icon: 'megaphone' },
+    { href: '/staff', label: 'Staff', icon: 'teacher' },
     ...(ctx.isAdmin ? [
-      { href: '/billing', label: 'Billing', icon: '💳' },
-      { href: '/approvals', label: 'Approvals', icon: '🛡️' },
-      { href: '/video', label: 'Cameras', icon: '🎥' },
-      { href: '/assistant', label: 'AI assistant', icon: '✨' },
-      { href: '/audit', label: 'Audit log', icon: '📜' },
-      { href: '/settings', label: 'Settings', icon: '⚙️' },
-    ] : []),
-    ...(ctx.isFamily ? [{ href: '/family', label: 'My family', icon: '👪' }] : []),
-    { href: '/account', label: 'Account & security', icon: '🔐' },
+      { href: '/billing', label: 'Billing', icon: 'card' },
+      { href: '/approvals', label: 'Approvals', icon: 'shield' },
+      { href: '/video', label: 'Cameras', icon: 'video' },
+      { href: '/assistant', label: 'AI assistant', icon: 'sparkle' },
+      { href: '/audit', label: 'Audit log', icon: 'scroll' },
+      { href: '/settings', label: 'Settings', icon: 'gear' },
+    ] as NavItem[] : []),
+    ...(ctx.isFamily ? [{ href: '/family', label: 'My family', icon: 'family' }] as NavItem[] : []),
+    { href: '/account', label: 'Account & security', icon: 'lock' },
   ];
   const fullFamily = ctx.guardianOf.some((g) => g.access === 'full');
   const family: NavItem[] = [
-    { href: '/family', label: 'Home', icon: '🏠' },
+    { href: '/family', label: 'Home', icon: 'home' },
     ...(fullFamily ? [
-      { href: '/family/messages', label: 'Messages', icon: '💬' },
-      { href: '/family/billing', label: 'Billing', icon: '💳' },
-      { href: '/family/milestones', label: 'Milestones', icon: '🌱' },
-      { href: '/family/packets', label: 'Packet Generator', icon: '📄' },
-    ] : []),
-    { href: '/family/video', label: 'Live video', icon: '🎥' },
-    ...(fullFamily ? [{ href: '/family/people', label: 'Pickups & family', icon: '👪' }] : []),
-    ...(ctx.isStaff ? [{ href: '/dashboard', label: 'Staff view', icon: '🏫' }] : []),
-    { href: '/account', label: 'Account & security', icon: '🔐' },
+      { href: '/family/messages', label: 'Messages', icon: 'chat' },
+      { href: '/family/billing', label: 'Billing', icon: 'card' },
+      { href: '/family/milestones', label: 'Milestones', icon: 'sprout' },
+      { href: '/family/packets', label: 'Packet Generator', icon: 'document' },
+    ] as NavItem[] : []),
+    { href: '/family/video', label: 'Live video', icon: 'video' },
+    ...(fullFamily ? [{ href: '/family/people', label: 'Pickups & family', icon: 'family' }] as NavItem[] : []),
+    ...(ctx.isStaff ? [{ href: '/dashboard', label: 'Staff view', icon: 'school' }] as NavItem[] : []),
+    { href: '/account', label: 'Account & security', icon: 'lock' },
   ];
 
   return (
@@ -48,7 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="no-print border-b border-rule bg-white p-3 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
         <div className="mb-3 flex items-center justify-between gap-2 md:block">
           <Link href={ctx.isStaff ? '/dashboard' : '/family'} className="flex items-center gap-2 text-lg font-semibold text-brand-dark">
-            <span aria-hidden>🌳</span> KidHub
+            <LogoIcon aria-hidden /> KidHub
           </Link>
           {ctx.schools.length > 1 && ctx.school && (
             <SchoolSwitcher schools={ctx.schools.map((s) => ({ id: s.id, name: s.name }))} current={ctx.school.id} />

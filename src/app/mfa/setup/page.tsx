@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getContext } from '@/lib/context.ts';
 import { EnrollForm } from './EnrollForm.tsx';
+import { LockIcon } from '@/components/icons.tsx';
 import { signOutFromMfa } from '../actions.ts';
 
 export const metadata = { title: 'Set up two-step verification' };
@@ -12,7 +13,7 @@ export default async function MfaSetup() {
   if (ctx.mfa.enabled) redirect('/account');
   return (
     <div className="mx-auto max-w-sm space-y-4 p-4 py-12">
-      <div className="text-center text-4xl" aria-hidden>🔐</div>
+      <LockIcon className="mx-auto block text-4xl" aria-hidden />
       <h1 className="h1 text-center">Protect your account</h1>
       <p className="muted text-center">
         {ctx.mfa.needsSetup

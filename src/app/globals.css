@@ -3,7 +3,10 @@
 @tailwind utilities;
 
 :root { color-scheme: light; }
+html, body { overflow-x: clip; }
 body { @apply bg-canvas text-ink antialiased; }
+
+:focus-visible { outline: 2px solid theme('colors.brand.DEFAULT'); outline-offset: 2px; }
 
 @layer components {
   .card { @apply rounded-xl border border-rule bg-white p-4 shadow-sm; }
