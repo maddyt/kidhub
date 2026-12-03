@@ -12,6 +12,7 @@ import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { ChildFields } from '@/components/ChildFields.tsx';
 import { CopyField } from '@/components/CopyField.tsx';
 import { DailyReportView } from '@/components/DailyReportView.tsx';
+import { Icon } from '@/components/icons.tsx';
 import { updateChild, addPickup, removePickup, inviteGuardian, deleteInvite, setVideoApproval, removeGuardian } from '../actions.ts';
 
 export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {
@@ -42,13 +43,13 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
       <div className="flex items-center gap-3">
         <Avatar name={name} size={48} />
         <PageHeader title={name} subtitle={[ageLabel(child.birth_date, today), room?.name, child.status].filter(Boolean).join(' · ')}
-          actions={<Link href={`/messages/${id}`} className="btn-secondary">💬 Message family</Link>} />
+          actions={<Link href={`/messages/${id}`} className="btn-secondary"><Icon name="chat" /> Message family</Link>} />
       </div>
 
       {(child.allergies || child.medical_notes) && (
         <div className="card border-danger/40 bg-danger/5">
           <div className="label text-danger">Medical & allergies</div>
-          {child.allergies && <div className="font-semibold text-danger">⚠ {child.allergies}</div>}
+          {child.allergies && <div className="font-semibold text-danger"><Icon name="warning" /> {child.allergies}</div>}
           {child.medical_notes && <div className="text-sm">{child.medical_notes}</div>}
         </div>
       )}

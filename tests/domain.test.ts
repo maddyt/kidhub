@@ -73,7 +73,7 @@ test('daily report is built from logged entries', () => {
   assert.equal(r.timeline[1].label, 'Lunch ate all (pasta)');
   assert.equal(r.timeline[0].time, '4:00 PM');
   assert.equal(formatDuration(90), '1h 30m');
-  assert.equal(describe({ type: 'diaper', details: { kind: 'BM' } }), 'Diaper · BM');
+  assert.equal(describe({ type: 'diaper', details: { kind: 'BM' } }), 'Diaper, BM');
 });
 
 test('monthly billing clamps to month end; weekly adds 7 days', () => {

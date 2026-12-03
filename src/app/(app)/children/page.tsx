@@ -6,6 +6,7 @@ import { PageHeader, Badge, Avatar, Empty } from '@/components/ui.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { ChildFields } from '@/components/ChildFields.tsx';
+import { Icon } from '@/components/icons.tsx';
 import { createChild } from './actions.ts';
 
 export const metadata = { title: 'Children' };
@@ -45,7 +46,7 @@ export default async function ChildrenPage({ searchParams }: { searchParams: Pro
                   <div className="font-medium">{k.first_name} {k.last_name}</div>
                   <div className="text-xs text-muted">{[ageLabel(k.birth_date, today), k.classroom_id && roomName.get(k.classroom_id),
                     status === 'waitlist' && `added ${String(k.created_at).slice(0, 10)}`].filter(Boolean).join(' · ')}</div>
-                  {k.allergies && <Badge tone="red">⚠ {k.allergies}</Badge>}
+                  {k.allergies && <Badge tone="red"><Icon name="warning" /> {k.allergies}</Badge>}
                 </div>
               </Link>
             </li>

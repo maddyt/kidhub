@@ -28,9 +28,9 @@ export default async function FamilyPacketsPage() {
     <div className="space-y-6">
       <PageHeader title="Packet Generator" subtitle="Turn your child's question into a printable Montessori packet to work on at home" />
       {!imageGenerationConfigured() && (
-        <Notice tone="amber">Illustrated picture cards aren't available yet — packets include label strips or definition cards, a short story and a hands-on activity.</Notice>
+        <Notice tone="amber">Illustrated picture cards aren’t available yet: packets include label strips or definition cards, a short story and a hands-on activity.</Notice>
       )}
-      {kids.length === 0 ? <Empty>Ask your child's school to add you as a guardian first.</Empty> : (
+      {kids.length === 0 ? <Empty>Ask your child’s school to add you as a guardian first.</Empty> : (
         <div className="grid gap-6 lg:grid-cols-5">
           <section className="card lg:col-span-2">
             <h2 className="h2 mb-2">New packet</h2>

@@ -7,7 +7,8 @@ import type { SVGProps } from 'react';
 
 export type IconName =
   | 'home' | 'check' | 'notepad' | 'child' | 'document' | 'chat' | 'megaphone' | 'teacher'
-  | 'card' | 'shield' | 'video' | 'sparkle' | 'scroll' | 'gear' | 'family' | 'lock' | 'sprout' | 'school';
+  | 'card' | 'shield' | 'video' | 'sparkle' | 'scroll' | 'gear' | 'family' | 'lock' | 'sprout' | 'school'
+  | 'sleep' | 'wake' | 'meal' | 'bottle' | 'diaper' | 'potty' | 'camera' | 'bandage' | 'pill' | 'warning';
 
 function Svg({ children, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -72,18 +73,51 @@ export function SproutIcon(props: SVGProps<SVGSVGElement>) {
 export function SchoolIcon(props: SVGProps<SVGSVGElement>) {
   return <Svg {...props}><path d="M10 3 3 6.5 10 10l7-3.5L10 3z" /><path d="M5.5 8v5c0 1 2 2 4.5 2s4.5-1 4.5-2V8" /></Svg>;
 }
+export function SleepIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M13.5 4a6 6 0 1 0 3 10.8A6 6 0 0 1 13.5 4z" /></Svg>;
+}
+export function WakeIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><circle cx="10" cy="11" r="3.2" /><path d="M10 4v2M4 11h2M16 11h2M5.8 6.8l1.4 1.4M14.2 6.8l-1.4 1.4" /></Svg>;
+}
+export function MealIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M10 7c-2.8 0-4.5 2.2-4.5 5s1.8 4.5 4.5 4.5 4.5-1.8 4.5-4.5S12.8 7 10 7z" /><path d="M10 7c0-1.5.8-2.5 2-3" /></Svg>;
+}
+export function BottleIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><rect x="7" y="8" width="6" height="9" rx="1.5" /><path d="M8 8V6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2" /><path d="M8.5 11.5h3" /></Svg>;
+}
+export function DiaperIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M4.5 6h11l-1 5.5c-.7 3-3 4.5-4.5 4.5s-3.8-1.5-4.5-4.5L4.5 6z" /><path d="M4.5 6c1.5 1 3.5 1.5 5.5 1.5S13.5 7 15.5 6" /></Svg>;
+}
+export function PottyIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M5.5 8h9l-.8 7a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8l-.8-7z" /><path d="M5 8a2.5 2 0 0 1 5-0c0-1.2 1.1-2 2.5-2s2.5.9 2.5 2" /></Svg>;
+}
+export function CameraIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M4 7.5a1 1 0 0 1 1-1h1.3l.8-1.5h5.8l.8 1.5H15a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7z" /><circle cx="10" cy="11" r="2.5" /></Svg>;
+}
+export function BandageIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><rect x="3.5" y="7.5" width="13" height="5" rx="2.5" transform="rotate(-20 10 10)" /><path d="M9 9.5l1.6 2" /></Svg>;
+}
+export function PillIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><rect x="4" y="8.5" width="12" height="4.5" rx="2.25" transform="rotate(-30 10 10)" /><path d="M9.3 9.9l1.4 2.2" /></Svg>;
+}
+export function WarningIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M10 4 3 16h14L10 4z" /><path d="M10 9v3" /><path d="M10 14.2v.1" /></Svg>;
+}
 
 export const ICONS: Record<IconName, (props: SVGProps<SVGSVGElement>) => React.JSX.Element> = {
   home: HomeIcon, check: CheckIcon, notepad: NotepadIcon, child: ChildIcon, document: DocumentIcon,
   chat: ChatIcon, megaphone: MegaphoneIcon, teacher: TeacherIcon, card: CardIcon, shield: ShieldIcon,
   video: VideoIcon, sparkle: SparkleIcon, scroll: ScrollIcon, gear: GearIcon, family: FamilyIcon,
-  lock: LockIcon, sprout: SproutIcon, school: SchoolIcon,
+  lock: LockIcon, sprout: SproutIcon, school: SchoolIcon, sleep: SleepIcon, wake: WakeIcon,
+  meal: MealIcon, bottle: BottleIcon, diaper: DiaperIcon, potty: PottyIcon, camera: CameraIcon,
+  bandage: BandageIcon, pill: PillIcon, warning: WarningIcon,
 };
 
-export function NavIcon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {
-  const Icon = ICONS[name];
-  return <Icon {...props} />;
+export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {
+  const Component = ICONS[name];
+  return <Component {...props} />;
 }
+export { Icon as NavIcon };
 
 /** The KidHub mark: a simple tree, standalone (logo) use only. */
 export function LogoIcon(props: SVGProps<SVGSVGElement>) {

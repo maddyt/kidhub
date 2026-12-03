@@ -89,9 +89,11 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           {(plans ?? []).length === 0 ? <p className="muted">No plans yet.</p> : (
             <ul className="divide-y divide-rule">{(plans ?? []).map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                <span><span className="font-medium">{childName.get(p.child_id) ?? '—'}</span> · {p.description} · {money(p.amount_cents)} {p.frequency}
-                  {(p.split ?? []).length > 1 && <> · <Badge tone="brand">split {(p.split ?? []).length} ways</Badge></>}
-                  <span className="muted"> · next {p.next_bill_date}</span></span>
+                <span>
+                  <span className="font-medium">{childName.get(p.child_id) ?? '—'}</span>: {p.description}, {money(p.amount_cents)} {p.frequency}
+                  {(p.split ?? []).length > 1 && <> <Badge tone="brand">split {(p.split ?? []).length} ways</Badge></>}
+                  <div className="muted text-xs">Next bill {p.next_bill_date}</div>
+                </span>
                 <span className="flex gap-2">
                   <form action={togglePlan}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="active" value={String(!p.active)} />
                     <button className="btn-secondary btn-sm">{p.active ? 'Pause' : 'Resume'}</button></form>

@@ -29,7 +29,7 @@ export default async function PacketsPage() {
       {!imageGenerationConfigured() && (
         <Notice tone="amber">
           No image-generation provider is configured yet, so packets ship as label strips, definition cards, the Cosmic
-          Story Hook and a Control of Error activity — no illustrated picture cards. See docs/PACKET-GENERATOR.md.
+          Story Hook and a Control of Error activity, with no illustrated picture cards. See docs/PACKET-GENERATOR.md.
         </Notice>
       )}
       <div className="grid gap-6 lg:grid-cols-5">

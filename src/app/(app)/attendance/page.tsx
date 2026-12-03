@@ -7,6 +7,7 @@ import { formatTime, formatDate, ageLabel } from '@/lib/domain/time.ts';
 import { PageHeader, Badge, Avatar, Empty } from '@/components/ui.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
+import { Icon } from '@/components/icons.tsx';
 import { checkIn, checkOut, undoAttendance, closeStale } from './actions.ts';
 
 export const metadata = { title: 'Attendance' };
@@ -64,7 +65,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
                     <Link href={`/children/${c.id}`} className="font-medium hover:underline">{name}</Link>
                     <div className="flex flex-wrap items-center gap-1 text-xs text-muted">
                       {ageLabel(c.birth_date, t.today)}
-                      {c.allergies && <Badge tone="red">⚠ {c.allergies}</Badge>}
+                      {c.allergies && <Badge tone="red"><Icon name="warning" /> {c.allergies}</Badge>}
                     </div>
                   </div>
                   {!a && (

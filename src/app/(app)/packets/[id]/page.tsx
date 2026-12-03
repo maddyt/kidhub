@@ -23,7 +23,7 @@ export default async function PacketDetail({ params }: { params: Promise<{ id: s
       <PageHeader title={row.topic} subtitle={`${PLANE_INFO[row.developmental_plane as Plane]?.label ?? row.developmental_plane} · ${row.subject_category}`} />
 
       {row.status === 'failed' && <Notice tone="red">{row.error ?? 'This packet could not be generated.'}</Notice>}
-      {row.status !== 'compiled' && row.status !== 'failed' && <Notice tone="amber">Still working on this packet — refresh in a moment.</Notice>}
+      {row.status !== 'compiled' && row.status !== 'failed' && <Notice tone="amber">Still working on this packet. Refresh in a moment.</Notice>}
 
       {manifest && (
         <section className="card space-y-3">

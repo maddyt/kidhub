@@ -7,6 +7,7 @@ import { dayIn, addDays, formatDate, formatTime, ageLabel } from '@/lib/domain/t
 import { PageHeader, Avatar, Badge } from '@/components/ui.tsx';
 import { DailyReportView } from '@/components/DailyReportView.tsx';
 import { AnnouncementList } from '@/components/AnnouncementList.tsx';
+import { Icon } from '@/components/icons.tsx';
 
 export const metadata = { title: 'Home' };
 
@@ -56,9 +57,9 @@ export default async function FamilyHome({ searchParams }: { searchParams: Promi
               : <p className="muted">You have video access for {k.first_name}. <Link href="/family/video" className="text-brand underline">Watch live</Link></p>}
             {k.access === 'full' && (
               <div className="flex flex-wrap gap-2 border-t border-rule pt-3">
-                <Link href={`/messages/${k.id}`} className="btn-secondary btn-sm">💬 Message teachers</Link>
-                <Link href="/family/video" className="btn-secondary btn-sm">🎥 Live video</Link>
-                <Link href="/family/billing" className="btn-secondary btn-sm">💳 Billing</Link>
+                <Link href={`/messages/${k.id}`} className="btn-secondary btn-sm"><Icon name="chat" /> Message teachers</Link>
+                <Link href="/family/video" className="btn-secondary btn-sm"><Icon name="video" /> Live video</Link>
+                <Link href="/family/billing" className="btn-secondary btn-sm"><Icon name="card" /> Billing</Link>
               </div>
             )}
           </section>

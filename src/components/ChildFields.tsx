@@ -14,7 +14,7 @@ export function ChildFields({ v = {}, rooms }: { v?: ChildValues; rooms: { id: s
       <Field label="Start date"><input name="start_date" type="date" defaultValue={v.start_date ?? ''} className="input" /></Field>
       <Field label="Classroom">
         <select name="classroom_id" defaultValue={v.classroom_id ?? ''} className="input">
-          <option value="">—</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          <option value="">Unassigned</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
       </Field>
       <Field label="Status">

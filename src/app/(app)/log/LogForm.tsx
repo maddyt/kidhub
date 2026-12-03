@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { ACTIVITY_ICONS, ACTIVITY_LABELS } from '@/lib/domain/report.ts';
+import { Icon, type IconName } from '@/components/icons.tsx';
 import { logActivity } from './actions.ts';
 
 interface Kid { id: string; name: string; classroom_id: string | null; present: boolean; allergies: string | null }
@@ -25,7 +26,7 @@ export function LogForm({ kids, rooms }: { kids: Kid[]; rooms: { id: string; nam
           {TYPES.map((t) => (
             <button type="button" key={t} onClick={() => setType(t)}
               className={`btn btn-sm border ${type === t ? 'border-brand bg-brand text-white' : 'border-rule bg-white'}`}>
-              {ACTIVITY_ICONS[t]} {ACTIVITY_LABELS[t]}
+              <Icon name={ACTIVITY_ICONS[t] as IconName} /> {ACTIVITY_LABELS[t]}
             </button>
           ))}
         </div>
@@ -47,7 +48,7 @@ export function LogForm({ kids, rooms }: { kids: Kid[]; rooms: { id: string; nam
             {visible.map((k) => (
               <label key={k.id} className={`chip cursor-pointer border px-3 py-1.5 text-sm ${picked.has(k.id) ? 'border-brand bg-brand-light text-brand-dark' : 'border-rule bg-white'}`}>
                 <input type="checkbox" name="child_id" value={k.id} checked={picked.has(k.id)} onChange={() => toggle(k.id)} className="sr-only" />
-                {k.name}{k.allergies ? ' ⚠' : ''}
+                {k.name}{k.allergies && <Icon name="warning" className="ml-0.5 inline text-warn" />}
               </label>
             ))}
           </div>
@@ -84,7 +85,7 @@ export function LogForm({ kids, rooms }: { kids: Kid[]; rooms: { id: string; nam
 
 function Select({ name, label, options }: { name: string; label: string; options: string[] }) {
   return <label className="block"><span className="label">{label}</span>
-    <select name={name} className="input"><option value="">—</option>{options.map((o) => <option key={o}>{o}</option>)}</select></label>;
+    <select name={name} className="input"><option value=""></option>{options.map((o) => <option key={o}>{o}</option>)}</select></label>;
 }
 function Text({ name, label, ...rest }: { name: string; label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return <label className="block"><span className="label">{label}</span><input name={name} className="input" {...rest} /></label>;

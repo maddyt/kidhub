@@ -18,9 +18,11 @@ export const ACTIVITY_LABELS: Record<string, string> = {
   medication: 'Medication',
 };
 
+// Values are src/components/icons.tsx IconName keys, not imported directly: this file stays
+// framework-free so tests can import it under plain `node --experimental-strip-types` (no JSX).
 export const ACTIVITY_ICONS: Record<string, string> = {
-  nap_start: '😴', nap_end: '🌤️', meal: '🍎', bottle: '🍼', diaper: '🧷', potty: '🚽',
-  photo: '📷', note: '📝', observation: '🌱', incident: '🩹', medication: '💊',
+  nap_start: 'sleep', nap_end: 'wake', meal: 'meal', bottle: 'bottle', diaper: 'diaper', potty: 'potty',
+  photo: 'camera', note: 'notepad', observation: 'sprout', incident: 'bandage', medication: 'pill',
 };
 
 export function describe(a: Pick<ReportActivity, 'type' | 'details'>): string {
@@ -28,11 +30,11 @@ export function describe(a: Pick<ReportActivity, 'type' | 'details'>): string {
   const base = ACTIVITY_LABELS[a.type] ?? a.type;
   switch (a.type) {
     case 'meal': return [d.meal_type ? `${cap(String(d.meal_type))}` : base, d.amount ? `ate ${d.amount}` : null, d.food ? `(${d.food})` : null].filter(Boolean).join(' ');
-    case 'bottle': return `${base}${d.ounces ? ` · ${d.ounces} oz` : ''}${d.contents ? ` ${d.contents}` : ''}`;
-    case 'diaper': return `${base}${d.kind ? ` · ${d.kind}` : ''}`;
-    case 'potty': return `${base}${d.kind ? ` · ${d.kind}` : ''}`;
-    case 'observation': return `${base}${d.domain ? ` · ${d.domain}` : ''}`;
-    case 'medication': return `${base}${d.medicine ? ` · ${d.medicine}` : ''}${d.dose ? ` (${d.dose})` : ''}`;
+    case 'bottle': return `${base}${d.ounces ? `, ${d.ounces} oz` : ''}${d.contents ? ` ${d.contents}` : ''}`;
+    case 'diaper': return `${base}${d.kind ? `, ${d.kind}` : ''}`;
+    case 'potty': return `${base}${d.kind ? `, ${d.kind}` : ''}`;
+    case 'observation': return `${base}${d.domain ? `, ${d.domain}` : ''}`;
+    case 'medication': return `${base}${d.medicine ? `, ${d.medicine}` : ''}${d.dose ? ` (${d.dose})` : ''}`;
     default: return base;
   }
 }

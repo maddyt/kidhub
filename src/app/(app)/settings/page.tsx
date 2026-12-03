@@ -5,6 +5,7 @@ import { US_TIMEZONES } from '@/lib/timezones.ts';
 import { PageHeader, Field, Notice } from '@/components/ui.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
+import { Icon } from '@/components/icons.tsx';
 import { updateSchool, saveClassroom, deleteClassroom, addSchool } from './actions.ts';
 
 export const metadata = { title: 'Settings' };
@@ -55,7 +56,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <section className="card">
           <h2 className="h2 mb-2">{welcome ? 'Welcome! Here’s how to get started' : 'Getting started'}</h2>
           <ol className="space-y-1 text-sm">{steps.map((x, i) => (
-            <li key={i}>{x.done ? '✅' : '⬜'} <Link href={x.href} className="hover:underline">{x.text}</Link></li>
+            <li key={i} className="flex items-center gap-1.5">
+              {x.done ? <Icon name="check" className="text-ok" /> : <span className="inline-block h-3 w-3 rounded-sm border border-rule" aria-hidden />}
+              <Link href={x.href} className="hover:underline">{x.text}</Link>
+            </li>
           ))}</ol>
         </section>
       )}

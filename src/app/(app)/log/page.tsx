@@ -5,6 +5,7 @@ import { careTimers, isNapping } from '@/lib/domain/care.ts';
 import { describe, ACTIVITY_ICONS } from '@/lib/domain/report.ts';
 import { formatTime, formatDate } from '@/lib/domain/time.ts';
 import { PageHeader, Badge, Empty } from '@/components/ui.tsx';
+import { Icon, type IconName } from '@/components/icons.tsx';
 import { LogForm } from './LogForm.tsx';
 import { deleteActivity } from './actions.ts';
 
@@ -42,9 +43,9 @@ export default async function LogPage() {
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span className="text-sm font-medium">{c.first_name} {c.last_name[0]}.</span>
                   <span className="flex flex-wrap gap-1">
-                    {isNapping(acts) && <Badge tone="brand">😴 napping</Badge>}
-                    {timers.map((tm) => <Badge key={tm.kind} tone={STATE_TONE[tm.state]}>{tm.kind === 'diaper' ? '🧷' : '🍼'} {tm.minutesSince}m</Badge>)}
-                    {lastMeal && <Badge>🍎 {formatTime(lastMeal.occurred_at, tz)}</Badge>}
+                    {isNapping(acts) && <Badge tone="brand"><Icon name="sleep" /> napping</Badge>}
+                    {timers.map((tm) => <Badge key={tm.kind} tone={STATE_TONE[tm.state]}><Icon name={tm.kind === 'diaper' ? 'diaper' : 'bottle'} /> {tm.minutesSince}m</Badge>)}
+                    {lastMeal && <Badge><Icon name="meal" /> {formatTime(lastMeal.occurred_at, tz)}</Badge>}
                   </span>
                 </li>
               );
@@ -61,8 +62,8 @@ export default async function LogPage() {
             <li key={a.id} className="flex items-start gap-3 py-2 text-sm">
               <span className="w-16 shrink-0 text-muted">{formatTime(a.occurred_at, tz)}</span>
               <span className="flex-1">
-                <span className="font-medium">{nameOf.get(a.child_id) ?? 'Child'}</span> · {ACTIVITY_ICONS[a.type]} {describe(a)}
-                {a.note && <span className="muted"> · {a.note}</span>}
+                <span className="font-medium">{nameOf.get(a.child_id) ?? 'Child'}</span> <Icon name={ACTIVITY_ICONS[a.type] as IconName} className="inline" /> {describe(a)}
+                {a.note && <span className="muted">: {a.note}</span>}
                 {!a.approved && <> <Badge tone="amber">awaiting approval</Badge></>}
               </span>
               <form action={deleteActivity}><input type="hidden" name="id" value={a.id} /><button className="text-xs text-muted hover:text-danger">delete</button></form>

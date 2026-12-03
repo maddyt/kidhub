@@ -88,7 +88,7 @@ export default async function Dashboard() {
                 const r = ratioStatus(kids, staff, room.ratio);
                 return (
                   <li key={room.id} className="flex items-center justify-between py-2">
-                    <div><div className="font-medium">{room.name}</div><div className="muted text-xs">1:{room.ratio} ratio · {kids} children · {staff} staff</div></div>
+                    <div><div className="font-medium">{room.name}</div><div className="muted text-xs">{kids} children · {staff} staff (1:{room.ratio} ratio)</div></div>
                     {r.ok ? <Badge tone="green">In ratio</Badge> : <Badge tone="red">Needs {r.requiredStaff - staff} more</Badge>}
                   </li>
                 );

@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase/server.ts';
 import { loadFamilyChildren } from '@/lib/data/family.ts';
 import { signPhotos } from '@/lib/data/media.ts';
 import { PageHeader, Badge, Empty } from '@/components/ui.tsx';
+import { Icon } from '@/components/icons.tsx';
 
 export const metadata = { title: 'Milestones' };
 
@@ -24,7 +25,7 @@ export default async function Milestones() {
             {a.photo_path && urls.get(a.photo_path) && <img src={urls.get(a.photo_path)} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />}
             <div className="p-1">
               <div className="flex items-center justify-between text-xs text-muted"><span>{name.get(a.child_id)}</span><span>{String(a.occurred_at).slice(0, 10)}</span></div>
-              {a.type === 'observation' && <Badge tone="brand">🌱 {String((a.details as any)?.domain ?? 'milestone')}</Badge>}
+              {a.type === 'observation' && <Badge tone="brand"><Icon name="sprout" /> {String((a.details as any)?.domain ?? 'milestone')}</Badge>}
               {a.note && <p className="mt-1 text-sm">{a.note}</p>}
             </div>
           </li>
