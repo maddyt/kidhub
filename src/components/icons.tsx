@@ -8,7 +8,7 @@ import type { SVGProps } from 'react';
 export type IconName =
   | 'home' | 'check' | 'notepad' | 'child' | 'document' | 'chat' | 'megaphone' | 'teacher'
   | 'card' | 'shield' | 'video' | 'sparkle' | 'scroll' | 'gear' | 'family' | 'lock' | 'sprout' | 'school'
-  | 'sleep' | 'wake' | 'meal' | 'bottle' | 'diaper' | 'potty' | 'camera' | 'bandage' | 'pill' | 'warning';
+  | 'sleep' | 'wake' | 'meal' | 'bottle' | 'diaper' | 'potty' | 'camera' | 'bandage' | 'pill' | 'warning' | 'compass';
 
 function Svg({ children, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -104,13 +104,17 @@ export function WarningIcon(props: SVGProps<SVGSVGElement>) {
   return <Svg {...props}><path d="M10 4 3 16h14L10 4z" /><path d="M10 9v3" /><path d="M10 14.2v.1" /></Svg>;
 }
 
+export function CompassIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><circle cx="10" cy="10" r="6.5" /><path d="m12.5 7.5-1.6 3.4-3.4 1.6 1.6-3.4z" /></Svg>;
+}
+
 export const ICONS: Record<IconName, (props: SVGProps<SVGSVGElement>) => React.JSX.Element> = {
   home: HomeIcon, check: CheckIcon, notepad: NotepadIcon, child: ChildIcon, document: DocumentIcon,
   chat: ChatIcon, megaphone: MegaphoneIcon, teacher: TeacherIcon, card: CardIcon, shield: ShieldIcon,
   video: VideoIcon, sparkle: SparkleIcon, scroll: ScrollIcon, gear: GearIcon, family: FamilyIcon,
   lock: LockIcon, sprout: SproutIcon, school: SchoolIcon, sleep: SleepIcon, wake: WakeIcon,
   meal: MealIcon, bottle: BottleIcon, diaper: DiaperIcon, potty: PottyIcon, camera: CameraIcon,
-  bandage: BandageIcon, pill: PillIcon, warning: WarningIcon,
+  bandage: BandageIcon, pill: PillIcon, warning: WarningIcon, compass: CompassIcon,
 };
 
 export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {

@@ -30,3 +30,26 @@ body { @apply bg-canvas text-ink antialiased; }
   .no-print { display: none !important; }
   body { background: white; }
 }
+
+/* Product docs rendered from docs/*.md (see src/lib/docs/render.ts). */
+@layer components {
+  .doc { @apply space-y-3 text-sm leading-relaxed; }
+  .doc h1 { @apply text-2xl font-semibold tracking-tight; }
+  .doc h2 { @apply mt-8 border-b border-rule pb-1 text-xl font-semibold; }
+  .doc h3 { @apply mt-6 text-base font-semibold; }
+  .doc h4 { @apply mt-4 font-semibold; }
+  .doc h2, .doc h3, .doc h4 { scroll-margin-top: 1.5rem; }
+  .doc a { @apply text-brand-dark underline; }
+  .doc ul { @apply list-disc space-y-1 pl-5; }
+  .doc ol { @apply list-decimal space-y-1 pl-5; }
+  .doc li > ul, .doc li > ol { @apply mt-1; }
+  .doc blockquote { @apply rounded-lg border-l-4 border-brand bg-brand-light px-3 py-2; }
+  .doc code { @apply rounded bg-canvas px-1 py-0.5 text-[0.85em]; }
+  .doc pre { @apply overflow-x-auto rounded-lg bg-canvas p-3 text-xs; }
+  .doc pre code { @apply bg-transparent p-0; }
+  .doc hr { @apply my-6 border-rule; }
+  .doc .doc-table { @apply overflow-x-auto; }
+  .doc table { @apply w-full border-collapse text-left text-xs; }
+  .doc th { @apply border-b border-rule bg-canvas px-2 py-1.5 font-semibold; }
+  .doc td { @apply border-b border-rule px-2 py-1.5 align-top; }
+}

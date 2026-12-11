@@ -66,6 +66,8 @@ See [`docs/PILOT.md`](docs/PILOT.md) for a one-week pilot plan to run with the s
 
 Building for Montessori schools? See [`docs/PRD-MONTESSORI.md`](docs/PRD-MONTESSORI.md): curriculum progress (Presented / Practicing / Mastered), observations, portfolios, progress reports and conferences, and msphere parity. Teachers and families can also turn a curiosity question into a printable Montessori packet at **Packet Generator** in the nav — see [`docs/PACKET-GENERATOR.md`](docs/PACKET-GENERATOR.md). How KidHub compares with msphere and Illumine, feature by feature: [`docs/COMPETITIVE.md`](docs/COMPETITIVE.md).
 
+These docs also appear in the portal under **Product & roadmap** (`/product`), rendered straight from `docs/` at each deploy, so editing a file in GitHub updates the portal. Visible to the demo owner account and to emails listed in `PRODUCT_DOCS_VIEWERS`; other schools never see them.
+
 Switching from Brightwheel, Tadpoles or WatchMeGrow? See [`docs/MIGRATION.md`](docs/MIGRATION.md) for exporting data, onboarding families, moving billing and moving the classroom cameras.
 
 See [`docs/COMMERCIALIZATION.md`](docs/COMMERCIALIZATION.md) for the plan to turn this into a commercial product: roadmap, switching program, security, privacy, scale and performance.

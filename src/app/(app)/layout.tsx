@@ -5,6 +5,7 @@ import { signOut } from '../actions.ts';
 import { SchoolSwitcher } from '@/components/SchoolSwitcher.tsx';
 import { Avatar } from '@/components/ui.tsx';
 import { LogoIcon } from '@/components/icons.tsx';
+import { canViewProductDocs } from '@/lib/docs/access.ts';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireUser();
@@ -26,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       { href: '/audit', label: 'Audit log', icon: 'scroll' },
       { href: '/settings', label: 'Settings', icon: 'gear' },
     ] as NavItem[] : []),
+    ...(canViewProductDocs(ctx) ? [{ href: '/product', label: 'Product & roadmap', icon: 'compass' }] as NavItem[] : []),
     ...(ctx.isFamily ? [{ href: '/family', label: 'My family', icon: 'family' }] as NavItem[] : []),
     { href: '/account', label: 'Account & security', icon: 'lock' },
   ];

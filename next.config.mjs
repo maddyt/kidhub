@@ -10,6 +10,8 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  // /product renders docs/*.md at request time; make sure the files ship with that function.
+  outputFileTracingIncludes: { '/product/[doc]': ['./docs/*.md'] },
   experimental: { serverActions: { bodySizeLimit: '8mb' } },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

@@ -21,6 +21,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "hls.js": "^1.7.3",
+    "marked": "18.3.0",
     "next": "^15.5.28",
     "react": "^19.2.9",
     "react-dom": "^19.2.9",
