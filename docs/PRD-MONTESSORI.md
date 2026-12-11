@@ -1,4 +1,4 @@
-# PRD: KidHub for Montessori Schools (msphere parity + Montessori-native record keeping)
+# PRD: KidHub for Montessori Schools (msphere and Illumine parity + Montessori-native record keeping)
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 | **Reviewers** | Head of school / owner, lead guides, one assistant guide, two families |
 | **Related** | [COMMERCIALIZATION.md](COMMERCIALIZATION.md) (roadmap), [MIGRATION.md](MIGRATION.md) (switching), [PACKET-GENERATOR.md](PACKET-GENERATOR.md) (F16, built), [README](../README.md) |
 
-> **About the competitor information in this document.** msphere's website and app listing couldn't be opened directly from the environment this was written in. What's said about msphere comes from search-engine summaries of its public pages (cited in [§14](#14-sources)) and is marked *unverified*. **Before building, run a hands-on msphere trial or demo and update the parity table in [§4](#4-msphere-parity).**
+> **About the competitor information in this document.** Competitor features come from msphere's and Illumine's own public websites and msphere's App Store listing, read on December 11, 2026. The full side-by-side list is in [COMPETITIVE.md](COMPETITIVE.md). Marketing pages can overstate and features vary by plan, so **confirm the details that matter in a demo of each before building or quoting them** ([COMPETITIVE.md §7](COMPETITIVE.md#7-questions-to-settle-with-demos)).
 
 ---
 
@@ -16,7 +16,7 @@
 1. [Summary](#1-summary)
 2. [Problem and opportunity](#2-problem-and-opportunity)
 3. [Montessori principles the product must honor](#3-montessori-principles-the-product-must-honor)
-4. [msphere parity](#4-msphere-parity)
+4. [Competitive parity](#4-competitive-parity)
 5. [Users and jobs to be done](#5-users-and-jobs-to-be-done)
 6. [Scope and release plan](#6-scope-and-release-plan)
 7. [Functional requirements](#7-functional-requirements)
@@ -34,11 +34,11 @@
 
 KidHub today is a general childcare platform: attendance, care logs, daily reports, billing, messaging, live video, multi-school oversight and safety alerts. Montessori schools also need **Montessori record keeping**: a curriculum organized by Montessori areas, a record of which lessons each child has been **presented**, is **practicing** and has **mastered**, narrative **observations**, **portfolios**, and **progress reports and conferences** that describe a child's development without grades or comparisons.
 
-msphere is a Montessori-specific school app that covers these needs alongside daily care, family messaging, a calendar, billing and forms. For Bright Star Children's Montessori, and for Montessori schools generally, KidHub must:
+Two Montessori-focused platforms already cover these needs alongside daily care, family messaging, admissions, billing and forms: **msphere** (Montessori-first, advised by and licensing materials from Montessori Teacher Preparation of Washington, $4.99 per student per month) and **Illumine** (a broad childcare platform with a Montessori edition, partnered with The Montessori Foundation). For Bright Star Children's Montessori, and for Montessori schools generally, KidHub must:
 
-1. **Match msphere** on everything a Montessori school uses day to day (see [§4](#4-msphere-parity)).
+1. **Match msphere and Illumine** on everything a Montessori school uses day to day (see [§4](#4-competitive-parity)).
 2. **Be Montessori-native**, not a generic app with renamed labels (see [§3](#3-montessori-principles-the-product-must-honor)).
-3. **Keep KidHub's advantages:** live classroom video with family permissions, owner view across schools, safety and compliance alerts, and the AI assistant, all in one login.
+3. **Keep KidHub's advantages:** privacy controls enforced in the database (live-video windows and approvals, expiring links, two-step verification, audit log), explainable safety alerts, approved-pickup checks, and the Packet Generator. Live video and multi-school oversight alone are *not* unique: Illumine offers both and msphere supports multiple campuses.
 
 **One-line goal:** *A Montessori guide can record a lesson, an observation and a diaper change from the same screen in seconds, and a family receives a warm, factual picture of their child's growth, while the head of school sees every classroom, every child's lesson coverage, and every safety issue.*
 
@@ -54,7 +54,7 @@ msphere is a Montessori-specific school app that covers these needs alongside da
 
 **For the owner (multi-site):** consistent curriculum and reporting across schools, one vendor instead of three or four.
 
-**Opportunity:** msphere shows that Montessori schools value a purpose-built tool. KidHub can combine Montessori record keeping with operations, live video and multi-site oversight in one product, something none of the incumbents the owner uses today does.
+**Opportunity:** msphere and Illumine show that Montessori schools value a purpose-built tool. KidHub can combine Montessori record keeping with operations, live video and multi-site oversight in one product, something none of the incumbents the owner uses today does.
 
 ---
 
@@ -86,34 +86,35 @@ These are **product rules**, not just copy. Each has a concrete consequence in t
 
 ---
 
-## 4. msphere parity
+## 4. Competitive parity
 
-Status of each msphere capability **as publicly described** (unverified), and what KidHub needs.
+Summary of the capabilities that decide a Montessori evaluation. ✅ offered · ◐ partial · ❌ not offered · ? not stated. Details, sources and plan differences are in [COMPETITIVE.md](COMPETITIVE.md).
 
-| Capability | msphere (public description) | KidHub today | Required for parity | Requirement |
+| Capability | msphere | Illumine | KidHub today | Requirement |
 |---|---|---|---|---|
-| Roster | ✅ | ✅ | — | — |
-| Attendance / check-in | ✅ attendance; families check in | ✅ staff check-in with approved-pickup check | **Family self check-in** (kiosk/PIN/QR) | [F12](#f12-family-check-in) |
-| Daily care: meals, naps | ✅ | ✅ plus diapers, bottles, timers | — | — |
-| Observations | ✅ | Partial: "Milestone" entries with a development area | Montessori observations linked to lessons/areas; private vs shared | [F4](#f4-observations) |
-| Curriculum progress (Presented / Working / Mastered) | ✅ (printable matrix template; positioned as core) | ❌ | Curriculum library + lesson records + matrix | [F2](#f2-curriculum-library), [F3](#f3-lesson-records-and-progress-matrix) |
-| Photos | ✅ | ✅ with approval workflow | — | — |
-| Videos (clips) | ✅ | ❌ | Short video clips in records and the family feed | [F13](#f13-video-clips) |
-| Portfolios | ✅ | Partial: Milestones page | Per-child portfolio across years, exportable | [F6](#f6-portfolio) |
-| Progress reports | ✅ (sample/template: factual observations, P/W/M, short family note) | ❌ | Term reports built from records, review workflow, PDF | [F7](#f7-progress-reports) |
-| Parent–teacher conferences | ✅ (template) | ❌ | Scheduling + prep packet + notes | [F8](#f8-conferences) |
-| Parent journal | ✅ | Partial: daily report + messages | Two-way home connection: families share home notes/photos | [F9](#f9-family-journal-home-connection) |
-| Messaging with the guide | ✅ | ✅ realtime per-child thread | — | — |
-| School calendar | ✅ | ❌ (announcements only) | Calendar with events, closures, conferences, phone-calendar subscription | [F10](#f10-school-calendar) |
-| Billing | ✅ | ✅ recurring/split billing, statements (no online payments yet) | Online payments (already on roadmap) | COMMERCIALIZATION §6.2 |
-| Forms | ✅ | ❌ | Digital forms with e-signature and completion tracking | [F11](#f11-forms-and-e-signature) |
-| Native iOS app | ✅ (App Store) | ❌ web only (works on phones) | Native guide + family apps | COMMERCIALIZATION §6.1 |
-| Free record-keeping templates (marketing) | ✅ | ❌ | Publish printable templates and guides | [F16](#f16-printable-templates-and-exports) |
-| Live classroom video | Not described | ✅ | KidHub advantage | — |
-| Multi-school owner view | Not described | ✅ | KidHub advantage | — |
-| Safety/compliance alerts, AI assistant | Not described | ✅ | KidHub advantage; extend to lesson coverage | [F17](#f17-head-of-school-insights-and-alerts) |
+| Curriculum library by Montessori area | ✅ (licensed MTP materials) | ✅ (AMI/AMS-aligned lesson sets) | ❌ | [F2](#f2-curriculum-library) |
+| Progress statuses and matrix | ✅ Presented / Working / Mastered, tap-and-drag matrix | ✅ planned / introduced / practiced / mastered, progress grid | ❌ | [F1.4](#f1-montessori-mode-and-terminology), [F3](#f3-lesson-records-and-progress-matrix) |
+| Observations from a phone | ✅ incl. voice capture | ✅ | ◐ "Milestone" entries | [F4](#f4-observations) |
+| Approval before families see observations | ✅ | ✅ | ◐ photos only | [F4.2](#f4-observations) |
+| Lesson planning | ? | ✅ (+ AI lesson generator on a higher plan) | ❌ | [F5](#f5-lesson-planning) |
+| Portfolios | ✅ | ? | ◐ Milestones page | [F6](#f6-portfolio) |
+| Progress / conference reports from records | ✅ AI-drafted talking points | ✅ "fill themselves from records" | ❌ | [F7](#f7-progress-reports), [F8](#f8-conferences) |
+| Parent journal | ✅ weekly journal | ✅ daily updates | ◐ daily report + messages | [F9](#f9-family-journal-home-connection) |
+| Videos in the family feed | ✅ | ✅ | ❌ | [F13](#f13-video-clips) |
+| Family self check-in | ✅ kiosk, geofence, parent | ✅ QR + geofence | ❌ (staff check-in with approved-pickup check) | [F12](#f12-family-check-in) |
+| School calendar | ✅ | ? | ❌ | [F10](#f10-school-calendar) |
+| Forms, e-signature, health/immunization tracking | ✅ forms | ✅ incl. immunization expiry | ❌ | [F11](#f11-forms-and-e-signature) |
+| Admissions: interest page, tours, applications, waitlist | ✅ | ✅ inquiry CRM, automated follow-ups | ◐ waitlist status only | [F18](#f18-admissions-and-enrollment) |
+| Message translation | ? | ✅ 15–20+ languages | ❌ | [F19](#f19-translation-for-families) |
+| Online payments, autopay | ✅ Stripe | ✅ incl. automatic late fees, subsidies | ❌ (payments recorded) | COMMERCIALIZATION §6.2 |
+| Native iOS and Android apps | ✅ | ✅ | ❌ (mobile web) | COMMERCIALIZATION §6.1 |
+| AI drafts and leadership summaries | ✅ Bloom (optional, reviewed) | ✅ AI activities, reports, "agentic AI" | ◐ admin Q&A assistant, Packet Generator | [F7.3](#f7-progress-reports), [F17.5](#f17-head-of-school-insights-and-alerts) |
+| Multiple campuses / leadership dashboards | ✅ campuses, coverage heatmaps | ✅ multi-site, 50+ reports | ✅ owner view + alerts | [F17](#f17-head-of-school-insights-and-alerts) |
+| Live classroom video | ❌ not mentioned | ✅ "Live Video Access" | ✅ per-room windows, approval, expiring links | — |
+| Database-enforced privacy, admin 2-step verification, audit log | ? | ? | ✅ | — |
+| Printable materials | ✅ licensed MTP library | ? | ✅ Packet Generator | [F16](#f16-printable-templates-and-exports) |
 
-**Verification task (before build):** sign up for an msphere trial or demo and record: the exact progress statuses and whether they're configurable; curriculum library contents and editing; observation fields; report templates and export format; conference flow; family app screens; pricing. Update this table.
+**Verification task (before build):** book demos of msphere and Illumine and work through [COMPETITIVE.md §7](COMPETITIVE.md#7-questions-to-settle-with-demos); update this table and COMPETITIVE.md with what you find.
 
 ---
 
@@ -145,10 +146,10 @@ Status of each msphere capability **as publicly described** (unverified), and wh
 |---|---|---|
 | **M1: Montessori core** | F1 Montessori mode and terminology · F2 Curriculum library (starter library + editing) · F3 Lesson records and progress matrix · F4 Observations · F17 lesson-coverage insight (basic) | The heart of Montessori record keeping; the biggest parity gap; demo-able to the owner |
 | **M2: Reporting and families** | F5 Lesson planning · F6 Portfolio · F7 Progress reports (with AI draft) · F8 Conferences · F9 Family journal · F10 School calendar | Replaces paper reports and conferences; families feel the difference |
-| **M3: Operations parity** | F11 Forms and e-signature · F12 Family check-in · F13 Video clips · F14 Infant/toddler specifics · F15 Import from other systems · F16 Printable templates and exports | Completes msphere parity on operations |
+| **M3: Operations parity** | F11 Forms and e-signature · F12 Family check-in · F13 Video clips · F14 Infant/toddler specifics · F15 Import from other systems · F16 Printable templates and exports · F18 Admissions · F19 Translation | Completes msphere and Illumine parity on operations |
 | **Parallel (roadmap)** | Native apps, online payments | Already in COMMERCIALIZATION.md |
 
-**Out of scope for now:** Elementary-specific features beyond the curriculum library (e.g. student-facing work journals), accreditation reporting for AMI/AMS, standards-alignment certification, admissions/CRM.
+**Out of scope for now:** Elementary-specific features beyond the curriculum library (e.g. student-facing work journals), accreditation reporting for AMI/AMS, standards-alignment certification, assessments and scoring. *(Admissions moved into scope as F18 after the competitive review: both msphere and Illumine include it.)*
 
 ---
 
@@ -163,7 +164,7 @@ Priority: **P0** (must for the milestone), **P1** (should), **P2** (could).
 | F1.1 | School setting **Program type**: Montessori / General. Montessori mode turns on F2–F9 and Montessori terminology. | P0 |
 | F1.2 | Per-school **label overrides**: teacher → Guide; staff roles **Lead Guide** and **Assistant Guide** (map to existing teacher role, plus an optional "lead" flag); classroom → community names. | P0 |
 | F1.3 | Classroom **program level**: Nido (infant), Young Children's Community (toddler), Primary / Children's House, Lower Elementary, Upper Elementary; and an **age range** (e.g. 3–6). | P0 |
-| F1.4 | **Progress status labels** configurable per school, default *Presented / Practicing / Mastered*; optional fourth status *Needs re-presentation*. Status order is fixed (it's a sequence). | P0 |
+| F1.4 | **Progress status labels** configurable per school, default *Presented / Practicing / Mastered*; optional *Planned* before Presented (links to lesson planning, as in Illumine) and optional *Needs re-presentation*. msphere uses *Working* instead of *Practicing*; Illumine uses *introduced / practiced*. Status order is fixed (it's a sequence). | P0 |
 
 **Acceptance:** with Montessori mode on, every staff-facing and family-facing screen uses the school's terms; turning it off restores the generic terms with no data lost.
 
@@ -203,7 +204,7 @@ Priority: **P0** (must for the milestone), **P1** (should), **P2** (could).
 | F4.1 | Observation record: one or more children, date/time, **factual narrative**, optional links to lessons and areas, optional photo/video, optional tags (e.g. concentration, independence, social, Grace & Courtesy). | P0 |
 | F4.2 | **Private by default.** Explicit "Share with family" per observation; shared ones appear in the family feed and portfolio. | P0 |
 | F4.3 | **Objectivity prompt**: an optional inline hint encouraging factual language ("what did you see and hear?"); the AI assistant can flag evaluative words for the guide to reconsider (never auto-edits). | P1 |
-| F4.4 | Fast capture: from the child, from the matrix cell, or from the care log; draft autosave; voice-to-text where the device supports it. | P1 |
+| F4.4 | Fast capture: from the child, from the matrix cell, or from the care log; draft autosave; **voice capture** (speak a note in the room, transcribed for the guide to check), which msphere offers. | P1 |
 | F4.5 | Existing "Milestone" (observation) care-log entries migrate into the new observation records. | P0 |
 | F4.6 | Observation **search and filter** by child, area, lesson, tag, date, guide. | P1 |
 
@@ -266,12 +267,14 @@ Priority: **P0** (must for the milestone), **P1** (should), **P2** (could).
 | F11.1 | Form builder (text, choices, date, file upload, **signature**). | P1 |
 | F11.2 | Assign forms to families/classrooms (enrollment packet, field-trip permission, medication authorization, photo consent); track completion and send reminders. | P1 |
 | F11.3 | Signed forms are stored as immutable PDFs on the child's record; photo-consent answers drive photo-sharing defaults. | P1 |
+| F11.4 | **Health records:** immunizations, physicals and allergy action plans with expiry dates; expiring or missing records raise alerts like staff certifications do (Illumine offers this). | P1 |
 
 ### F12. Family check-in
 
 | ID | Requirement | Pri |
 |---|---|---|
 | F12.1 | **Kiosk mode** on a front-door tablet: family enters a PIN or scans a QR from their phone to check in/out; optional signature; optional health questions. | P1 |
+| F12.4 | **Geofenced check-in** from the family app when the parent's phone is at the school (both competitors offer it); location is checked at that moment only and never tracked or stored. | P2 |
 | F12.2 | Check-out uses the existing **approved-pickup validation**. | P0 (when F12 ships) |
 | F12.3 | Guides see arrivals live in the classroom view. | P1 |
 
@@ -314,6 +317,27 @@ Extends the existing alerts engine (`src/lib/domain/alerts.ts`).
 | F17.2 | Coverage alerts are **informational** ("Consider checking in"), never labels on the child, and never shown to families. | P0 |
 | F17.3 | Report and conference completion status per classroom (with F7/F8). | P1 |
 | F17.4 | The AI assistant can answer Montessori questions about the school's own data, e.g. "Which Primary children are ready for the Golden Beads?" (suggestions only). | P1 |
+| F17.5 | **Weekly summary for heads of school:** lesson coverage, logging cadence per classroom, report progress and open follow-ups, drafted by AI from records (msphere's Bloom does this). Staff-only; no labels on children, unlike competitor "at-risk watchlists". | P1 |
+
+### F18. Admissions and enrollment
+
+Both competitors run admissions inside the same product; leaving it out forces schools to keep a second tool.
+
+| ID | Requirement | Pri |
+|---|---|---|
+| F18.1 | Public **interest page** per school (embeddable on the school website): family and child details, desired start date and program. | P1 |
+| F18.2 | **Tour booking** with reminders; staff calendar of tours. | P1 |
+| F18.3 | **Application review** pipeline: inquiry → tour → application → offer → enrolled, with notes. Applicants stay off classroom rosters until accepted (as msphere does). | P1 |
+| F18.4 | **Waitlist** ordering per program and start date, building on the existing child status. | P1 |
+| F18.5 | Accepted applicants become enrolled children with their parents invited automatically, reusing the invitation flow. | P1 |
+| F18.6 | Automated follow-up emails and capacity view per classroom. | P2 |
+
+### F19. Translation for families
+
+| ID | Requirement | Pri |
+|---|---|---|
+| F19.1 | Families choose a language; announcements, messages and shared observations can be shown translated, with the original one tap away (Illumine translates into 15–20+ languages). | P2 |
+| F19.2 | Machine translation is labeled as such; reports are translated only after a guide reviews the translation. | P2 |
 
 ---
 
@@ -458,7 +482,7 @@ create table progress_reports (id uuid primary key default gen_random_uuid(), sc
 | Families reading their child's report | ≥ 80% within 7 days of publishing |
 | Children with no new presentation in 10 school days | Trending down (coverage insight in use) |
 | Paper record-keeping retired | Yes, by end of term |
-| Owner decision | Bright Star chooses KidHub over msphere for the next school year |
+| Owner decision | Bright Star chooses KidHub over msphere and Illumine for the next school year |
 
 ---
 
@@ -472,7 +496,8 @@ create table progress_reports (id uuid primary key default gen_random_uuid(), sc
 | Guides resist double entry during transition | Import (F15); a 2-week overlap with paper; quick capture designed for the floor |
 | AI drafts sound generic or evaluative | Strict prompts + deny-list + mandatory review; pilot with one guide first |
 | Matrix becomes overwhelming on a phone | Filter by area/sub-area; child view as the default on small screens |
-| Feature parity claims go stale | Verification task in §4; re-check msphere quarterly |
+| Feature parity claims go stale | Verification task in §4; re-check msphere and Illumine quarterly ([COMPETITIVE.md](COMPETITIVE.md)) |
+| **Competitors have curriculum content we don't** (msphere licenses MTP of Washington materials; Illumine ships AMI/AMS-aligned lesson sets) | Import the school's own lesson list (F2.7) and write our own starter library (F2.4) first; consider a licensing partnership with a training center ([COMPETITIVE.md §5.3](COMPETITIVE.md#53-curriculum-content-a-strategic-decision)) |
 | Families misread progress as grades | Plain-language explanations of Presented/Practicing/Mastered in the family app; no scores |
 
 ### Open questions for the owner / head of school
@@ -486,7 +511,9 @@ create table progress_reports (id uuid primary key default gen_random_uuid(), sc
 7. **Conferences:** how often, in person or video, and how long are slots?
 8. Are **observations shared with families** today, and how often?
 9. Which **forms** do families sign each year?
-10. Must-have items from msphere that this PRD misses?
+10. Must-have items from msphere or Illumine that this PRD misses?
+11. Which **training center** did Bright Star's guides attend? (msphere's licensed materials come from Montessori Teacher Preparation of Washington.)
+12. Has the school been approached by msphere or Illumine, and at what price?
 
 ### Decisions needed
 
@@ -502,10 +529,9 @@ create table progress_reports (id uuid primary key default gen_random_uuid(), sc
 
 ## 14. Sources
 
-msphere (search-engine summaries; site and App Store listing could not be opened directly):
-- [msphere: Montessori record keeping resources & guides](https://msphere.biz/resources)
-- [msphere: Free Montessori record-keeping templates](https://msphere.biz/resources/montessori-record-keeping-templates)
-- [msphere on the App Store](https://apps.apple.com/us/app/msphere/id6777834759)
+Competitors (read directly on December 11, 2026; full list in [COMPETITIVE.md §8](COMPETITIVE.md#8-sources)):
+- msphere: [home page](https://msphere.biz/), [features](https://msphere.biz/features), [pricing](https://msphere.biz/pricing), [record-keeping templates](https://msphere.biz/resources/montessori-record-keeping-templates), [App Store listing](https://apps.apple.com/us/app/msphere/id6777834759)
+- Illumine: [Montessori software](https://illumine.app/montessori-software), [pricing](https://illumine.app/pricing)
 
 Montessori practice and reporting:
 - [NAMC: How progress reports work in the Montessori classroom](https://montessoritraining.blogspot.com/2007/10/progress-reports_03.html)

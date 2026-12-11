@@ -64,7 +64,7 @@ The login page then shows one-click buttons for Owner, Director, Teacher, Parent
 
 See [`docs/PILOT.md`](docs/PILOT.md) for a one-week pilot plan to run with the school.
 
-Building for Montessori schools? See [`docs/PRD-MONTESSORI.md`](docs/PRD-MONTESSORI.md): curriculum progress (Presented / Practicing / Mastered), observations, portfolios, progress reports and conferences, and msphere parity. Teachers and families can also turn a curiosity question into a printable Montessori packet at **Packet Generator** in the nav — see [`docs/PACKET-GENERATOR.md`](docs/PACKET-GENERATOR.md).
+Building for Montessori schools? See [`docs/PRD-MONTESSORI.md`](docs/PRD-MONTESSORI.md): curriculum progress (Presented / Practicing / Mastered), observations, portfolios, progress reports and conferences, and msphere parity. Teachers and families can also turn a curiosity question into a printable Montessori packet at **Packet Generator** in the nav — see [`docs/PACKET-GENERATOR.md`](docs/PACKET-GENERATOR.md). How KidHub compares with msphere and Illumine, feature by feature: [`docs/COMPETITIVE.md`](docs/COMPETITIVE.md).
 
 Switching from Brightwheel, Tadpoles or WatchMeGrow? See [`docs/MIGRATION.md`](docs/MIGRATION.md) for exporting data, onboarding families, moving billing and moving the classroom cameras.
 
