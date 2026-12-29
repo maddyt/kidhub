@@ -2,7 +2,7 @@
 
 One app for childcare centers that replaces three: the classroom operations and billing of Brightwheel / Tadpoles, and the live classroom video of WatchMeGrow, with one login, one source of truth, and alerts that look across all of it.
 
-*KidHub is a working name. Change it in `src/app/layout.tsx` and `src/app/(app)/layout.tsx`.*
+*KidHub is a working name, and it's taken by another company's app: see the shortlist of replacements in [`docs/NAMING.md`](docs/NAMING.md).*
 
 | Who | What they get |
 |---|---|

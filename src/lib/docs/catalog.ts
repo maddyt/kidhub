@@ -5,13 +5,15 @@ export interface ProductDoc { slug: string; file: string; title: string; summary
 
 export const PRODUCT_DOCS: ProductDoc[] = [
   { slug: 'competitive', file: 'COMPETITIVE.md', title: 'Competition',
-    summary: 'KidHub vs msphere and Illumine, feature by feature, with gaps and positioning.' },
+    summary: 'KidHub vs msphere, Illumine, Transparent Classroom, Brightwheel and others, with gaps and positioning.' },
   { slug: 'montessori-prd', file: 'PRD-MONTESSORI.md', title: 'What we’re building',
     summary: 'The Montessori PRD: principles, parity table, milestones and every requirement.' },
   { slug: 'roadmap', file: 'COMMERCIALIZATION.md', title: 'Roadmap',
     summary: 'From prototype to a commercial product: phases, security, privacy, scale.' },
   { slug: 'switching', file: 'MIGRATION.md', title: 'Switching guide',
     summary: 'Moving from Brightwheel, Tadpoles and WatchMeGrow, including cameras.' },
+  { slug: 'naming', file: 'NAMING.md', title: 'Naming',
+    summary: '“KidHub” is taken: the shortlist of new names, what was checked, and how to clear one.' },
 ];
 
 export const docBySlug = (slug: string) => PRODUCT_DOCS.find((d) => d.slug === slug);
