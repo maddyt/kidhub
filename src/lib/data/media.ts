@@ -20,3 +20,12 @@ export async function uploadPhoto(supabase: SupabaseClient, schoolId: string, ch
   if (error) throw new Error(`Photo upload failed: ${error.message}`);
   return path;
 }
+
+/** A photo attached to an observation: stored under the school (not a child) because it may show several children. */
+export async function uploadObservationPhoto(supabase: SupabaseClient, schoolId: string, file: File): Promise<string> {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  const path = `${schoolId}/obs/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from('media').upload(path, file, { contentType: file.type || 'image/jpeg' });
+  if (error) throw new Error(`Photo upload failed: ${error.message}`);
+  return path;
+}

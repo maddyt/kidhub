@@ -2,7 +2,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { isProgramLevel, type ProgramLevel } from '../domain/montessori.ts';
 
-export interface Room { id: string; name: string; program_level: ProgramLevel | null }
+export interface Room { id: string; name: string; program_level: ProgramLevel | null; age_range: string | null }
 export interface Kid { id: string; first_name: string; last_name: string; classroom_id: string | null }
 
 /**
@@ -16,7 +16,7 @@ export async function loadRoom(supabase: SupabaseClient, schoolId: string, orgId
     supabase.from('curriculum_areas').select('program_level').eq('org_id', orgId).eq('archived', false),
   ]);
   const withCurriculum = new Set((areas.data ?? []).map((a: any) => a.program_level as string));
-  const all: Room[] = (rooms.data ?? []).map((r: any) => ({ id: r.id, name: r.name, program_level: isProgramLevel(r.program_level) ? r.program_level : null }));
+  const all: Room[] = (rooms.data ?? []).map((r: any) => ({ id: r.id, name: r.name, program_level: isProgramLevel(r.program_level) ? r.program_level : null, age_range: r.age_range ?? null }));
   const room = all.find((r) => r.id === wanted) ?? all.find((r) => r.program_level && withCurriculum.has(r.program_level))
     ?? all.find((r) => r.program_level) ?? all[0] ?? null;
   const children = ((kids.data ?? []) as Kid[]).filter((k) => !room || k.classroom_id === room.id);

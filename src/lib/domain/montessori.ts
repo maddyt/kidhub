@@ -29,6 +29,8 @@ export interface MontessoriSettings {
   useRepresent: boolean;
   /** School days without a new presentation before the coverage insight appears. */
   coverageDays: number;
+  /** What the school calls a classroom, e.g. "Community" or "Environment". */
+  roomTerm: string;
 }
 
 /** Settings from a school row (`program_type`, `montessori` jsonb), with safe defaults for anything missing. */
@@ -48,6 +50,7 @@ export function resolveSettings(programType: string | null | undefined, raw: unk
     usePlanned: r.use_planned === true,
     useRepresent: r.use_represent !== false,
     coverageDays: Number.isInteger(days) && days >= 3 && days <= 60 ? days : 10,
+    roomTerm: typeof r.room_term === 'string' && r.room_term.trim() ? r.room_term.trim().slice(0, 30) : 'Classroom',
   };
 }
 
@@ -147,3 +150,45 @@ export function parseTags(raw: string): string[] {
 
 /** Suggested observation tags: developmental domains plus Montessori-specific ones. */
 export const SUGGESTED_TAGS = ['concentration', 'independence', 'social', 'language', 'fine motor', 'gross motor', 'emotional', 'grace and courtesy', 'repetition', 'choice of work'];
+
+/** "2½–4 yrs" style label for a lesson's typical age range in months, or null. */
+export function ageRangeLabel(min: number | null | undefined, max: number | null | undefined): string | null {
+  const y = (m: number) => { const whole = Math.floor(m / 12), half = m % 12 >= 6; return whole === 0 && half ? '½' : `${whole}${half ? '½' : ''}`; };
+  if (min == null && max == null) return null;
+  if (min != null && max != null) return `${y(min)}–${y(max)} yrs`;
+  return min != null ? `${y(min)}+ yrs` : `up to ${y(max!)} yrs`;
+}
+
+/** Months from a "years" form value (e.g. "2.5"), or null when blank or out of range. */
+export function yearsToMonths(v: string): number | null {
+  const n = Number(v.trim());
+  if (!v.trim() || !Number.isFinite(n) || n < 0 || n > 18) return null;
+  return Math.round(n * 12);
+}
+
+export interface AreaActivity { area_id: string; presentations: number; children: number }
+
+/**
+ * Presentations (presented or re-presented) per area since `since`, for a classroom's planning view.
+ * Staff-only counts (PRD F3.9); "few" is decided by the caller.
+ */
+export function areaActivity(
+  records: { child_id: string; lesson_id: string; status: LessonStatus; recorded_on: string }[],
+  lessonArea: Map<string, string>, areaIds: string[], since: string,
+): AreaActivity[] {
+  const by = new Map(areaIds.map((id) => [id, { area_id: id, presentations: 0, kids: new Set<string>() }]));
+  for (const r of records) {
+    if (r.recorded_on < since || (r.status !== 'presented' && r.status !== 'represent')) continue;
+    const a = by.get(lessonArea.get(r.lesson_id) ?? '');
+    if (a) { a.presentations++; a.kids.add(r.child_id); }
+  }
+  return [...by.values()].map((a) => ({ area_id: a.area_id, presentations: a.presentations, children: a.kids.size }));
+}
+
+/** Lessons whose prerequisites the child has mastered (or that have none) and that the child hasn't started. */
+export function readyForNext(
+  lessons: { id: string; prerequisites: string[]; archived?: boolean }[], statusOf: (lessonId: string) => LessonStatus | undefined,
+): string[] {
+  return lessons.filter((l) => !l.archived && l.prerequisites.length > 0 && !statusOf(l.id)
+    && l.prerequisites.every((p) => statusOf(p) === 'mastered')).map((l) => l.id);
+}

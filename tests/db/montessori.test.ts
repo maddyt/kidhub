@@ -135,3 +135,33 @@ test('existing Milestone entries move into shared observations, photos and all',
   assert.equal(obs[0].child_id, KID);
   assert.deepEqual((await fresh.query<any>(`select type from activities`)).rows.map((r) => r.type), ['meal']);
 });
+
+test('lesson prerequisites: same curriculum only, never itself, de-duplicated', async () => {
+  await as(db, U.dir, async (q) => {
+    await q(`update lessons set prerequisites = array[$1, $1]::uuid[] where id = $2`, [PINK, BROWN]);
+    assert.deepEqual((await q<any>(`select prerequisites from lessons where id = $1`, [BROWN])).rows[0].prerequisites, [PINK]);
+    await assert.rejects(q(`update lessons set prerequisites = array[$1]::uuid[] where id = $1`, [PINK]), /own prerequisite/);
+    await assert.rejects(q(`update lessons set prerequisites = array[$1]::uuid[] where id = $2`, [OTHER_ORG_LESSON, BROWN]), /same curriculum/);
+    await assert.rejects(q(`update lessons set min_age_months = 60, max_age_months = 36 where id = $1`, [PINK]));
+  });
+});
+
+test('guide roles and classroom age range: admins set them, values are checked', async () => {
+  await as(db, U.dir, async (q) => {
+    await q(`update school_staff set guide_role = 'lead' where profile_id = $1 and school_id = $2`, [U.guide, S]);
+    await assert.rejects(q(`update school_staff set guide_role = 'boss' where profile_id = $1`, [U.guide]));
+  });
+  await as(db, U.guide, async (q) => {
+    const r = await q(`update school_staff set guide_role = 'assistant' where profile_id = $1 returning 1`, [U.guide]);
+    assert.equal(r.rows.length, 0, 'a guide cannot change their own role label');
+  });
+});
+
+test('family progress includes the “try at home” idea', async () => {
+  await db.query(`update lessons set try_at_home = 'Stack cups from biggest to smallest.' where id = $1`, [PINK]);
+  await as(db, U.parent, async (q) => {
+    const rows = (await q<any>('select * from family_child_progress($1)', [KID])).rows;
+    assert.equal(rows[0].try_at_home, 'Stack cups from biggest to smallest.');
+    assert.equal('staff_notes' in rows[0], false);
+  });
+});

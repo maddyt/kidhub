@@ -73,10 +73,16 @@ export async function inviteStaff(_: ActionResult, form: FormData): Promise<Acti
 export async function setStaffRole(form: FormData) {
   await requireAdmin();
   const supabase = await supabaseServer();
-  const role = String(form.get('role'));
+  const [role, guide] = String(form.get('role')).split(':');
+  if (!['teacher', 'director', 'remove'].includes(role)) return;
   const match = { school_id: String(form.get('school_id')), profile_id: String(form.get('profile_id')) };
   if (role === 'remove') await supabase.from('school_staff').delete().match(match);
-  else await supabase.from('school_staff').update({ role }).match(match);
+  else {
+    // Lead / Assistant Guide label (0005_montessori_details.sql); falls back to the role alone before that update.
+    const guide_role = role === 'teacher' && (guide === 'lead' || guide === 'assistant') ? guide : null;
+    const { error } = await supabase.from('school_staff').update({ role, guide_role }).match(match);
+    if (error) await supabase.from('school_staff').update({ role }).match(match);
+  }
   revalidatePath('/staff');
 }
 

@@ -13,6 +13,7 @@ const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 function refresh() {
   revalidatePath('/lessons');
+  revalidatePath('/lessons/quick');
   revalidatePath('/children/[id]', 'page');
   revalidatePath('/dashboard');
 }

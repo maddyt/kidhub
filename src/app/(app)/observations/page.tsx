@@ -49,7 +49,7 @@ export default async function ObservationsPage({ searchParams }: { searchParams:
       <PageHeader title="Observations" subtitle="What you notice: concentration, choices, independence, friendships. Private to staff unless you share it." />
 
       {rooms.length > 1 && (
-        <nav className="flex flex-wrap gap-2" aria-label="Classroom">{rooms.map((r) => (
+        <nav className="flex flex-wrap items-center gap-2" aria-label={ctx.m.roomTerm}><span className="label mb-0">{ctx.m.roomTerm}</span>{rooms.map((r) => (
           <Link key={r.id} href={`/observations?classroom=${r.id}`} aria-current={r.id === room?.id ? 'page' : undefined}
             className={`chip ${r.id === room?.id ? 'bg-brand text-white' : 'bg-rule text-muted'}`}>{r.name}</Link>
         ))}</nav>
@@ -59,6 +59,9 @@ export default async function ObservationsPage({ searchParams }: { searchParams:
         <h2 className="h2 mb-3">New observation</h2>
         <ActionForm action={addObservation} resetOnSuccess className="grid gap-3">
           <ChildPicker kids={children.map((c) => ({ id: c.id, label: kidLabel(c) }))} preselect={child ? [child.id] : []} />
+          <Field label="Photo (optional)">
+            <input name="photo" type="file" accept="image/*" capture="environment" className="input py-1.5" />
+          </Field>
           <Field label="What did you observe?"><textarea name="body" rows={3} required maxLength={5000} className="input" placeholder="Describe what the child did and said, without judgement." /></Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tags (comma-separated)">
@@ -77,7 +80,7 @@ export default async function ObservationsPage({ searchParams }: { searchParams:
           <div className="flex flex-wrap items-center gap-4">
             <SubmitButton pendingText="Saving…">Save observation</SubmitButton>
             <label className="text-sm"><input type="checkbox" name="share" /> Share with the family</label>
-            <span className="muted text-xs">Families only see observations you share, and never see other children’s names.</span>
+            <span className="muted text-xs">Families only see observations you share, and never see other children’s names. A shared photo is seen by the families of every child you chose.</span>
           </div>
         </ActionForm>
       </section>

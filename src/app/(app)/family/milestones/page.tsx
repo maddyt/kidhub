@@ -49,7 +49,7 @@ export default async function Milestones() {
   const settings = new Map((schools.data ?? []).map((s: any) => [s.id, resolveSettings(s.program_type, s.montessori)]));
   const progress = await Promise.all(kids.filter((k) => settings.get(k.school_id)?.enabled).map(async (k) => {
     const { data } = await supabase.rpc('family_child_progress', { p_child: k.id });
-    return { kid: k, rows: (data ?? []) as { area: string; lesson: string; family_description: string | null; status: LessonStatus; recorded_on: string }[] };
+    return { kid: k, rows: (data ?? []) as { area: string; lesson: string; family_description: string | null; try_at_home?: string | null; status: LessonStatus; recorded_on: string }[] };
   }));
   const familyLabel = (schoolId: string, st: LessonStatus) => st === 'represent' ? 'Revisiting' : settings.get(schoolId)!.labels[st];
   const tone = (st: LessonStatus) => st === 'mastered' ? 'green' : st === 'practicing' || st === 'represent' ? 'amber' : 'brand';
@@ -72,6 +72,7 @@ export default async function Milestones() {
                   <li key={r.lesson}>
                     <div className="flex items-center gap-2"><span className="flex-1 font-medium">{r.lesson}</span><Badge tone={tone(r.status)}>{familyLabel(kid.school_id, r.status)}</Badge></div>
                     {r.family_description && <p className="muted text-xs">{r.family_description}</p>}
+                    {r.try_at_home && <p className="mt-0.5 text-xs"><span className="font-medium text-brand-dark">Try at home:</span> {r.try_at_home}</p>}
                   </li>
                 ))}</ul>
               </div>

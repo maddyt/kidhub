@@ -31,9 +31,11 @@ export async function loadSnapshot(supabase: SupabaseClient, schools: School[], 
   ]);
 
   const lessons = await loadLessonCoverage(supabase, schools, now);
+  // Observation photos waiting for approval count with the others (none before 0004_montessori.sql).
+  const obsPending = await supabase.from('observations').select('school_id').in('school_id', ids).eq('approved', false);
 
   const photoCounts = new Map<string, number>();
-  for (const p of photos.data ?? []) photoCounts.set(p.school_id, (photoCounts.get(p.school_id) ?? 0) + 1);
+  for (const p of [...(photos.data ?? []), ...(obsPending.error ? [] : obsPending.data ?? [])]) photoCounts.set(p.school_id, (photoCounts.get(p.school_id) ?? 0) + 1);
   const one = <T,>(x: T | T[] | null | undefined): T | undefined => (Array.isArray(x) ? x[0] : x ?? undefined);
 
   return {

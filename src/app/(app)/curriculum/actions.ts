@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { requireMontessori } from '@/lib/montessori/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { installStarter, isMissingSchema, MIGRATION_NOTE } from '@/lib/montessori/data.ts';
-import { isProgramLevel } from '@/lib/domain/montessori.ts';
+import { isProgramLevel, yearsToMonths } from '@/lib/domain/montessori.ts';
 import type { ActionResult } from '@/components/ActionForm.tsx';
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -48,10 +48,21 @@ export async function saveLesson(_: ActionResult, form: FormData): Promise<Actio
   if (!row.name) return { error: 'Name the lesson.' };
   const sort = parseInt(str(form, 'sort'), 10);
   if (Number.isFinite(sort)) row.sort = sort;
+  // Fields from 0005_montessori_details.sql: only sent when the form shows them.
+  if (form.has('details')) {
+    row.min_age_months = yearsToMonths(str(form, 'min_age'));
+    row.max_age_months = yearsToMonths(str(form, 'max_age'));
+    if (row.min_age_months != null && row.max_age_months != null && (row.min_age_months as number) > (row.max_age_months as number)) {
+      return { error: 'The youngest age must be below the oldest.' };
+    }
+    row.try_at_home = str(form, 'try_at_home').slice(0, 500) || null;
+    row.prerequisites = form.getAll('prerequisites').map(String).filter((p) => p && p !== id);
+  }
   if (id) {
     const { error } = await supabase.from('lessons').update(row).eq('id', id);
     if (error) return error.code === '23505' ? { error: 'There is already a lesson with that name in this area.' } : fail(error);
   } else {
+    delete row.prerequisites; // a new lesson's prerequisites are set after it exists
     const area_id = str(form, 'area_id');
     if (!area_id) return { error: 'Choose an area.' };
     if (!Number.isFinite(sort)) {
@@ -71,6 +82,31 @@ export async function toggleLesson(form: FormData) {
   await admin();
   const supabase = await supabaseServer();
   await supabase.from('lessons').update({ archived: form.get('archived') !== 'true' }).eq('id', str(form, 'id'));
+  revalidatePath('/curriculum');
+  revalidatePath('/lessons');
+}
+
+/** Rename or reorder an area (PRD F2.5). Lessons and children's records are untouched. */
+export async function saveArea(_: ActionResult, form: FormData): Promise<ActionResult> {
+  await admin();
+  const name = str(form, 'name');
+  if (!name) return { error: 'Name the area.' };
+  const row: Record<string, unknown> = { name };
+  const sort = parseInt(str(form, 'sort'), 10);
+  if (Number.isFinite(sort)) row.sort = sort;
+  const supabase = await supabaseServer();
+  const { error } = await supabase.from('curriculum_areas').update(row).eq('id', str(form, 'id'));
+  if (error) return error.code === '23505' ? { error: 'That area already exists.' } : fail(error);
+  revalidatePath('/curriculum');
+  revalidatePath('/lessons');
+  return { ok: true, message: 'Saved.' };
+}
+
+/** Hide or show an area. Hidden areas drop out of the matrix and pickers; history is kept. */
+export async function toggleArea(form: FormData) {
+  await admin();
+  const supabase = await supabaseServer();
+  await supabase.from('curriculum_areas').update({ archived: form.get('archived') !== 'true' }).eq('id', str(form, 'id'));
   revalidatePath('/curriculum');
   revalidatePath('/lessons');
 }

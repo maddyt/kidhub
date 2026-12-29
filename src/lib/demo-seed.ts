@@ -275,6 +275,12 @@ async function seedMontessori(db: SupabaseClient, o: {
   for (const [room, level] of [[o.rooms.infants, 'nido'], [o.rooms.toddlers, 'toddler'], [o.rooms.primary, 'primary']] as const) {
     check(await db.from('classrooms').update({ program_level: level }).eq('id', room), 'classroom level');
   }
+  // Extras from 0005_montessori_details.sql (ignored when it hasn't been run): ages per room, Lead / Assistant Guide.
+  for (const [room, ages] of [[o.rooms.infants, '0–15 mo'], [o.rooms.toddlers, '15 mo–3'], [o.rooms.primary, '3–6']] as const) {
+    await db.from('classrooms').update({ age_range: ages }).eq('id', room);
+  }
+  await db.from('school_staff').update({ guide_role: 'lead' }).eq('school_id', o.school).eq('profile_id', o.guides[0]);
+  await db.from('school_staff').update({ guide_role: 'assistant' }).eq('school_id', o.school).eq('profile_id', o.guides[1]);
   for (const level of ['primary', 'toddler'] as const) {
     const r = await installStarter(db, o.orgId, level);
     if (r.error) throw new Error(`Seeding curriculum: ${r.error}`);
@@ -303,7 +309,8 @@ async function seedMontessori(db: SupabaseClient, o: {
     PRIMARY_AREAS.forEach((area, a) => {
       const ls = inArea('primary', area);
       const depth = Math.min(ls.length, 2 + ((c * 3 + a * 5) % 3) + ahead);
-      const last = 1 + ((c + a) % 7) + extra;
+      // Cultural has had no new presentations for about a month, so the Lessons page shows the planning note.
+      const last = 1 + ((c + a) % 7) + extra + (area === 'Cultural' ? 22 : 0);
       for (let j = 0; j < depth; j++) {
         const presented = last + (depth - 1 - j) * 6;
         const guide = o.guides[(c + j) % 2];
@@ -337,23 +344,29 @@ async function seedMontessori(db: SupabaseClient, o: {
   // Observations: private by default; families see only the ones shared with them.
   const kid = (first: string) => o.kids.find((k) => k.first_name === first)!;
   const hoursAgo = (h: number) => new Date(o.now.getTime() - h * 3.6e6).toISOString();
-  const obs: { kids: string[]; body: string; tags: string[]; lesson?: string; shared: boolean; at: string; author: string }[] = [
+  const obsPhoto = async (hue: number, label: string) => {
+    const path = `${o.school}/obs/${crypto.randomUUID()}.svg`;
+    check(await db.storage.from('media').upload(path, new Blob([drawing(hue, label)], { type: 'image/svg+xml' }), { contentType: 'image/svg+xml' }), 'upload');
+    return path;
+  };
+  const obs: { kids: string[]; body: string; tags: string[]; lesson?: string; shared: boolean; at: string; author: string; photo?: string; pending?: boolean }[] = [
     { kids: ['Mira'], shared: true, at: hoursAgo(1), author: o.guides[0], tags: ['concentration', 'language'], lesson: lessonId('primary', 'Language', 'Moveable alphabet'),
       body: 'Worked with the moveable alphabet for about 40 minutes, building “cat”, “sun” and “map”. She sounded out each word, then put the box back on the shelf without being asked.' },
     { kids: ['Mira'], shared: true, at: hoursAgo(26), author: o.guides[0], tags: ['language'], body: 'Retold “The Very Hungry Caterpillar” in order to her friends during circle.' },
-    { kids: ['Mira', 'Lucy'], shared: true, at: hoursAgo(50), author: o.guides[1], tags: ['social', 'grace and courtesy'], lesson: lessonId('primary', 'Sensorial', 'Pink Tower'),
+    { kids: ['Mira', 'Lucy'], shared: true, at: hoursAgo(50), author: o.guides[1], tags: ['social', 'grace and courtesy'], lesson: lessonId('primary', 'Sensorial', 'Pink Tower'), photo: await obsPhoto(330, 'The Pink Tower'),
       body: 'Built the Pink Tower together, taking turns choosing the next cube. When it toppled they rebuilt it calmly and laughed.' },
     { kids: ['Owen'], shared: false, at: hoursAgo(28), author: o.guides[0], tags: ['concentration'], lesson: lessonId('primary', 'Mathematics', 'Golden beads: introduction'),
       body: 'Chose the golden beads three times this week but wandered off after counting the units. Try a smaller quantity and invite a friend.' },
     { kids: ['Kai'], shared: false, at: hoursAgo(4), author: o.guides[1], tags: ['choice of work'],
       body: 'Spent most of the work cycle watching others at the sensorial shelf. Offer him a new presentation tomorrow morning.' },
-    { kids: ['Zoe'], shared: true, at: hoursAgo(5), author: o.guides[1], tags: ['independence', 'fine motor'],
+    { kids: ['Zoe'], shared: true, at: hoursAgo(5), author: o.guides[1], tags: ['independence', 'fine motor'], photo: await obsPhoto(200, 'Pouring water'), pending: true,
       body: 'Poured water from the small pitcher into her glass, noticed a spill and wiped it with the cloth, all by herself.' },
     { kids: ['Aarav'], shared: true, at: hoursAgo(0.5), author: o.guides[0], tags: ['gross motor'], body: 'Rolled from tummy to back twice on his own!' },
   ];
   for (const x of obs) {
     const row = check(await db.from('observations').insert({
       school_id: o.school, author_id: x.author, observed_at: x.at, body: x.body, tags: x.tags, lesson_id: x.lesson ?? null, shared_with_family: x.shared,
+      media_path: x.photo ?? null, approved: !x.pending,
     }).select('id').single(), 'observation');
     check(await db.from('observation_children').insert(x.kids.map((n) => ({ observation_id: row.id, child_id: kid(n).id }))), 'observation children');
   }

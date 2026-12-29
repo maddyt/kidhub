@@ -110,3 +110,55 @@ test('lesson-coverage reminder: one per school, skips classrooms not using lesso
   assert.equal(l[0].severity, 'info');
   assert.equal(buildAlerts(snap(undefined)).filter((a) => a.category === 'learning').length, 0);
 });
+
+test('ageRangeLabel and yearsToMonths', async () => {
+  const { ageRangeLabel, yearsToMonths } = await import('../src/lib/domain/montessori.ts');
+  assert.equal(ageRangeLabel(30, 48), '2½–4 yrs');
+  assert.equal(ageRangeLabel(36, null), '3+ yrs');
+  assert.equal(ageRangeLabel(null, 6), 'up to ½ yrs');
+  assert.equal(ageRangeLabel(null, null), null);
+  assert.equal(yearsToMonths('2.5'), 30);
+  assert.equal(yearsToMonths(''), null);
+  assert.equal(yearsToMonths('40'), null);
+});
+
+test('areaActivity counts presentations (not practice) per area since a date', async () => {
+  const { areaActivity } = await import('../src/lib/domain/montessori.ts');
+  const lessonArea = new Map([['l1', 'A'], ['l2', 'B']]);
+  const recs = [
+    { child_id: 'k1', lesson_id: 'l1', status: 'presented' as const, recorded_on: '2026-12-01' },
+    { child_id: 'k2', lesson_id: 'l1', status: 'represent' as const, recorded_on: '2026-12-02' },
+    { child_id: 'k1', lesson_id: 'l1', status: 'practicing' as const, recorded_on: '2026-12-03' },
+    { child_id: 'k1', lesson_id: 'l2', status: 'presented' as const, recorded_on: '2026-10-01' },
+  ];
+  const out = areaActivity(recs, lessonArea, ['A', 'B', 'C'], '2026-11-15');
+  assert.deepEqual(out, [{ area_id: 'A', presentations: 2, children: 2 }, { area_id: 'B', presentations: 0, children: 0 }, { area_id: 'C', presentations: 0, children: 0 }]);
+});
+
+test('readyForNext: prerequisites all mastered, lesson not started', async () => {
+  const { readyForNext } = await import('../src/lib/domain/montessori.ts');
+  const lessons = [
+    { id: 'a', prerequisites: [] }, { id: 'b', prerequisites: ['a'] }, { id: 'c', prerequisites: ['a', 'x'] },
+    { id: 'd', prerequisites: ['a'] }, { id: 'e', prerequisites: ['a'], archived: true },
+  ];
+  const st: Record<string, any> = { a: 'mastered', x: 'practicing', d: 'presented' };
+  assert.deepEqual(readyForNext(lessons, (id) => st[id]), ['b']);
+});
+
+test('starter details refer only to real starter lessons', async () => {
+  const { STARTER_DETAILS, starterFor } = await import('../src/lib/montessori/starter.ts');
+  for (const [level, details] of Object.entries(STARTER_DETAILS)) {
+    const names = new Set(starterFor(level as any).flatMap((a) => a.lessons.map((l) => l.name)));
+    for (const [name, d] of Object.entries(details!)) {
+      assert.ok(names.has(name), `${level}: ${name}`);
+      for (const p of d.after ?? []) assert.ok(names.has(p), `${level}: ${name} after ${p}`);
+      if (d.ages) assert.ok(d.ages[0] <= d.ages[1]);
+    }
+  }
+});
+
+test('resolveSettings: room term defaults to Classroom', async () => {
+  const { resolveSettings } = await import('../src/lib/domain/montessori.ts');
+  assert.equal(resolveSettings('montessori', {}).roomTerm, 'Classroom');
+  assert.equal(resolveSettings('montessori', { room_term: ' Community ' }).roomTerm, 'Community');
+});

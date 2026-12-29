@@ -13,7 +13,7 @@ export const metadata = { title: 'Settings' };
 
 const AGE_DEFAULTS = 'Typical licensing ratios: infants 1:4, toddlers 1:6, preschool 1:10, school-age 1:15. Check your state’s rules.';
 
-function ClassroomFields({ r, montessori = false }: { r?: any; montessori?: boolean }) {
+function ClassroomFields({ r, montessori = false, details = false }: { r?: any; montessori?: boolean; details?: boolean }) {
   return (
     <div className="grid gap-2 sm:grid-cols-6">
       {r && <input type="hidden" name="id" value={r.id} />}
@@ -36,6 +36,9 @@ function ClassroomFields({ r, montessori = false }: { r?: any; montessori?: bool
           </select>
         </Field>
       )}
+      {montessori && details && (
+        <Field label="Ages"><input name="age_range" defaultValue={r?.age_range ?? ''} maxLength={20} placeholder="e.g. 3–6" className="input" /></Field>
+      )}
     </div>
   );
 }
@@ -51,6 +54,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   ]);
   const s = ctx.school;
   const m = resolveSettings(s.program_type, s.montessori);
+  // Classroom age range needs 0005_montessori_details.sql.
+  const details = m.enabled && !(await supabase.from('classrooms').select('age_range').limit(1)).error;
   const steps = [
     { done: (rooms ?? []).length > 0, text: 'Add your classrooms (below)', href: '#classrooms' },
     { done: (kids ?? 0) > 0, text: 'Add children', href: '/children' },
@@ -101,6 +106,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <label className="text-sm font-medium"><input type="checkbox" name="enabled" defaultChecked={m.enabled} /> This is a Montessori school</label>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="What you call teachers"><input name="staff_title" defaultValue={m.staffTitle} className="input" placeholder="Guide" /></Field>
+            <Field label="What you call classrooms"><input name="room_term" defaultValue={m.roomTerm} className="input" placeholder="Classroom, Community, Environment…" /></Field>
             <Field label="Lesson-coverage reminder after (school days)"><input name="coverage_days" type="number" min={3} max={60} defaultValue={m.coverageDays} className="input" /></Field>
           </div>
           <div>
@@ -124,7 +130,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <div className="space-y-4">
           {(rooms ?? []).map((r) => (
             <div key={r.id} className="rounded-lg border border-rule p-3">
-              <ActionForm action={saveClassroom}><ClassroomFields r={r} montessori={m.enabled} />
+              <ActionForm action={saveClassroom}><ClassroomFields r={r} montessori={m.enabled} details={details} />
                 <div className="mt-2 flex gap-2"><SubmitButton className="btn-secondary btn-sm">Save</SubmitButton></div>
               </ActionForm>
               <form action={deleteClassroom} className="mt-1"><input type="hidden" name="id" value={r.id} /><button className="text-xs text-muted hover:text-danger">Delete classroom</button></form>
@@ -132,7 +138,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           ))}
           <div className="rounded-lg border border-dashed border-rule p-3">
             <div className="label">New classroom</div>
-            <ActionForm action={saveClassroom} resetOnSuccess><ClassroomFields montessori={m.enabled} /><div className="mt-2"><SubmitButton>Add classroom</SubmitButton></div></ActionForm>
+            <ActionForm action={saveClassroom} resetOnSuccess><ClassroomFields montessori={m.enabled} details={details} /><div className="mt-2"><SubmitButton>Add classroom</SubmitButton></div></ActionForm>
           </div>
         </div>
       </section>

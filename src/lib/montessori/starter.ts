@@ -114,3 +114,53 @@ const STARTERS: Partial<Record<ProgramLevel, StarterArea[]>> = { primary: PRIMAR
 
 export const starterLevels = () => Object.keys(STARTERS) as ProgramLevel[];
 export const starterFor = (level: ProgramLevel): StarterArea[] => STARTERS[level] ?? [];
+
+/**
+ * Typical ages (months), a "try at home" idea for families, and prerequisites (lesson names in the same
+ * level) for some starter lessons. Ages are a rough guide, not a schedule; ideas were written for KidHub.
+ */
+export interface StarterDetail { ages?: [number, number]; home?: string; after?: string[] }
+export const STARTER_DETAILS: Partial<Record<ProgramLevel, Record<string, StarterDetail>>> = {
+  primary: {
+    'Carrying a tray': { ages: [30, 42], home: 'Let your child carry something unbreakable to the table on a small tray.' },
+    'Pouring dry materials': { ages: [30, 48], home: 'Give a small jug of dry rice or pasta to pour between two bowls.' },
+    'Pouring water': { ages: [36, 54], home: 'A small jug at mealtimes so your child can pour their own water. Keep a cloth nearby.', after: ['Pouring dry materials'] },
+    'Spooning': { ages: [30, 48], home: 'Moving dry beans between bowls with a spoon is a great quiet activity.' },
+    'Dressing frames': { ages: [36, 60], home: 'Give extra time in the morning to do their own buttons or zip.' },
+    'Hand washing': { ages: [30, 48], home: 'A step stool at the sink so they can wash hands without help.' },
+    'Table washing': { ages: [42, 72], after: ['Pouring water'] },
+    'Food preparation': { ages: [36, 72], home: 'Invite your child to peel a banana or clementine for the family.' },
+    'Greeting a friend': { ages: [30, 72], home: 'Practice greetings at the door when visitors arrive.' },
+    'Knobbed cylinders': { ages: [30, 48] },
+    'Pink Tower': { ages: [30, 48], home: 'Stacking cups or boxes from biggest to smallest.' },
+    'Brown Stair': { ages: [36, 54], after: ['Pink Tower'] },
+    'Red Rods': { ages: [36, 54] },
+    'Color tablets': { ages: [36, 60], home: 'Name colours together on a walk, then look for "lighter" and "darker" shades.' },
+    'Sound cylinders': { ages: [36, 60] },
+    'I Spy (sound games)': { ages: [30, 54], home: 'Play I Spy with first sounds: "I spy something that starts with mmm".' },
+    'Sandpaper letters': { ages: [36, 60], home: 'Trace letters in a tray of salt or sand with one finger.', after: ['I Spy (sound games)'] },
+    'Metal insets': { ages: [42, 66], after: ['Knobbed cylinders'] },
+    'Moveable alphabet': { ages: [48, 72], home: 'Ask your child to tell you the sounds in a short word, like "cat".', after: ['Sandpaper letters'] },
+    'Phonetic reading cards': { ages: [54, 78], after: ['Moveable alphabet'] },
+    'Number rods': { ages: [42, 60], home: 'Count real things together: steps, spoons, buttons.', after: ['Red Rods'] },
+    'Sandpaper numerals': { ages: [42, 60], after: ['Number rods'] },
+    'Spindle boxes': { ages: [48, 66], after: ['Number rods', 'Sandpaper numerals'] },
+    'Cards and counters': { ages: [48, 72], home: 'Spot odd and even numbers on house doors on your street.', after: ['Spindle boxes'] },
+    'Golden beads: introduction': { ages: [48, 72], after: ['Cards and counters'] },
+    'Golden beads: formation of numbers': { ages: [54, 72], after: ['Golden beads: introduction'] },
+    'Golden beads: addition': { ages: [54, 78], after: ['Golden beads: formation of numbers'] },
+    'Teen boards': { ages: [54, 72], after: ['Cards and counters'] },
+    'Ten boards': { ages: [54, 78], after: ['Teen boards'] },
+    'Puzzle maps': { ages: [42, 72], home: 'Find where family members live on a map or globe.', after: ['Sandpaper globe'] },
+    'Sink and float': { ages: [36, 60], home: 'Guess, then test, which bath toys sink or float.' },
+    'Parts of a plant': { ages: [42, 72], home: 'Look at the roots, stem and leaves of a weed pulled from the garden.' },
+  },
+  toddler: {
+    'Hand washing': { ages: [15, 36], home: 'A step stool and a small towel within reach.' },
+    'Putting on shoes': { ages: [18, 36], home: 'Velcro shoes and a low place to sit by the door.' },
+    'Wiping a table': { ages: [15, 36], home: 'A small cloth they can use to help after meals.' },
+    'Object permanence box': { ages: [8, 18] },
+    'Posting and peg work': { ages: [12, 24], after: ['Object permanence box'] },
+    'Threading large beads': { ages: [20, 36], after: ['Posting and peg work'] },
+  },
+};

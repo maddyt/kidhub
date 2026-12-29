@@ -6,6 +6,9 @@ export interface Area { id: string; name: string; sort: number; program_level: P
 export interface Lesson {
   id: string; area_id: string; subarea: string | null; name: string; sort: number; archived: boolean;
   family_description: string | null; staff_notes: string | null;
+  min_age_months: number | null; max_age_months: number | null;
+  /** From 0005_montessori_details.sql; empty / null before it is run. */
+  prerequisites: string[]; try_at_home: string | null;
 }
 export interface RecordRow {
   id: string; child_id: string; lesson_id: string; status: LessonStatus; recorded_on: string; created_at: string;
@@ -19,7 +22,13 @@ export function isMissingSchema(error: { code?: string; message?: string } | nul
     || /does not exist|could not find the (table|.*column)/i.test(error.message ?? '');
 }
 
-export const MIGRATION_NOTE = 'Montessori features need the database update in supabase/migrations/0004_montessori.sql. Run it in the Supabase SQL editor, then reload this page.';
+export const MIGRATION_NOTE = 'Montessori features need the database updates in supabase/migrations/: 0004_montessori.sql, then 0005_montessori_details.sql. Run each in the Supabase SQL editor, then reload this page.';
+
+/** True when the columns added by 0005_montessori_details.sql exist. */
+export async function hasDetails(supabase: SupabaseClient): Promise<boolean> {
+  const { error } = await supabase.from('lessons').select('try_at_home').limit(1);
+  return !error;
+}
 
 /** Which level a page shows first when none is chosen: the classic lesson-record levels before infants. */
 const LEVEL_PREFERENCE: ProgramLevel[] = ['primary', 'lower_elementary', 'upper_elementary', 'toddler', 'nido'];
@@ -38,11 +47,13 @@ export async function loadCurriculum(supabase: SupabaseClient, orgId: string, le
   const areas = await areasQ;
   if (areas.error) return { missing: isMissingSchema(areas.error), error: areas.error.message, areas: [] as Area[], lessons: [] as Lesson[] };
   const ids = (areas.data ?? []).map((a) => a.id);
-  let lessonsQ = supabase.from('lessons').select('id, area_id, subarea, name, sort, archived, family_description, staff_notes')
+  // '*' so the page works before and after 0005_montessori_details.sql adds columns.
+  let lessonsQ = supabase.from('lessons').select('*')
     .in('area_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']).order('sort').order('name');
   if (!includeArchived) lessonsQ = lessonsQ.eq('archived', false);
   const lessons = await lessonsQ;
-  return { missing: false, error: lessons.error?.message ?? null, areas: (areas.data ?? []) as Area[], lessons: (lessons.data ?? []) as Lesson[] };
+  const rows = (lessons.data ?? []).map((l: any): Lesson => ({ ...l, prerequisites: l.prerequisites ?? [], try_at_home: l.try_at_home ?? null }));
+  return { missing: false, error: lessons.error?.message ?? null, areas: (areas.data ?? []) as Area[], lessons: rows };
 }
 
 export { installStarter } from './install.ts';

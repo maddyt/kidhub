@@ -57,7 +57,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
-      {montessori.enabled && <ChildProgress supabase={supabase} child={child} orgId={ctx.school.org_id} m={montessori} />}
+      {montessori.enabled && <ChildProgress supabase={supabase} child={child} orgId={ctx.school.org_id} m={montessori} tz={ctx.school.timezone} />}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card">

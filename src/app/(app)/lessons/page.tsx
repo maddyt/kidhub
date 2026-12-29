@@ -3,6 +3,8 @@ import { requireMontessori } from '@/lib/montessori/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { loadCurriculum, schoolLevels, MIGRATION_NOTE, type RecordRow } from '@/lib/montessori/data.ts';
 import { loadRoom, kidLabel } from '@/lib/montessori/classroom.ts';
+import { areaActivity } from '@/lib/domain/montessori.ts';
+import { addDays } from '@/lib/domain/time.ts';
 import { activeStatuses, currentStatuses, statusKey, statusMarks, STATUS_TONE, PROGRAM_LEVELS } from '@/lib/domain/montessori.ts';
 import { dayIn, formatDate } from '@/lib/domain/time.ts';
 import { PageHeader, Field, Notice, Empty, Badge } from '@/components/ui.tsx';
@@ -47,6 +49,12 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
   const lessonName = new Map(cur.lessons.map((l) => [l.id, l.name]));
   const kidName = new Map(children.map((c) => [c.id, kidLabel(c)]));
   const today = dayIn(ctx.school.timezone);
+  // Areas with few presentations in the last 30 days (PRD F3.9): staff-only planning prompt, never a score.
+  const activity = areaActivity(records, new Map(cur.lessons.map((l) => [l.id, l.area_id])), cur.areas.filter((x) => cur.lessons.some((l) => l.area_id === x.id)).map((x) => x.id), addDays(today, -30));
+  const totalPresentations = activity.reduce((n, a) => n + a.presentations, 0);
+  const quiet = totalPresentations >= 5 && children.length > 0
+    ? activity.filter((a) => a.presentations <= Math.max(1, Math.floor(totalPresentations / Math.max(1, activity.length) / 4))) : [];
+  const areaName = new Map(cur.areas.map((x) => [x.id, x.name]));
   const qs = (p: Record<string, string | undefined>) => '?' + new URLSearchParams(Object.entries({ classroom: room?.id, area: area?.id, ...p }).filter(([, v]) => v) as [string, string][]).toString();
 
   // Recent entries: one row per batch (several children) or single record.
@@ -59,13 +67,24 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Lessons" subtitle={`${room ? room.name : ctx.school.name} · ${PROGRAM_LEVELS.find((l) => l.key === level)!.label}`} />
+      <PageHeader title="Lessons" subtitle={`${room ? room.name : ctx.school.name}${room?.age_range ? ` (ages ${room.age_range})` : ''} · ${PROGRAM_LEVELS.find((l) => l.key === level)!.label}`} />
 
       {rooms.length > 1 && (
-        <nav className="flex flex-wrap gap-2" aria-label="Classroom">{rooms.map((r) => (
+        <nav className="flex flex-wrap items-center gap-2" aria-label={ctx.m.roomTerm}><span className="label mb-0">{ctx.m.roomTerm}</span>{rooms.map((r) => (
           <Link key={r.id} href={`/lessons?classroom=${r.id}`} aria-current={r.id === room?.id ? 'page' : undefined}
             className={`chip ${r.id === room?.id ? 'bg-brand text-white' : 'bg-rule text-muted'}`}>{r.name}</Link>
         ))}</nav>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/lessons/quick${room ? `?classroom=${room.id}` : ''}`} className="btn-primary btn-sm">Quick record (phone)</Link>
+      </div>
+
+      {quiet.length > 0 && (
+        <Notice>
+          Fewer lessons lately in <strong>{quiet.map((a) => areaName.get(a.area_id)).join(', ')}</strong>
+          {' '}({quiet.map((a) => `${a.presentations} in 30 days`).join(', ')}, out of {totalPresentations} across all areas). Worth a look when planning.
+        </Notice>
       )}
 
       {cur.areas.length === 0 ? (

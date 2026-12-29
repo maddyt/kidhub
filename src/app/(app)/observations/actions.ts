@@ -4,6 +4,7 @@ import { requireMontessori } from '@/lib/montessori/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { isMissingSchema, MIGRATION_NOTE } from '@/lib/montessori/data.ts';
 import { parseTags } from '@/lib/domain/montessori.ts';
+import { uploadObservationPhoto } from '@/lib/data/media.ts';
 import type { ActionResult } from '@/components/ActionForm.tsx';
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -11,6 +12,7 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 function refresh() {
   revalidatePath('/observations');
   revalidatePath('/children/[id]', 'page');
+  revalidatePath('/lessons/quick');
   revalidatePath('/family/milestones');
 }
 
@@ -22,19 +24,36 @@ export async function addObservation(_: ActionResult, form: FormData): Promise<A
   if (!body) return { error: 'Write what you observed.' };
   if (body.length > 5000) return { error: 'Keep it under 5,000 characters.' };
   if (!children.length) return { error: 'Choose at least one child.' };
+  const file = form.get('photo');
+  const hasPhoto = file instanceof File && file.size > 0;
+  if (hasPhoto && file.size > 7 * 1024 * 1024) return { error: 'Photos must be under 7 MB.' };
+  if (hasPhoto && !/^image\//.test(file.type || 'image/')) return { error: 'Choose a photo.' };
+  // A shared photo waits for a director when the school requires photo approval.
+  const needsApproval = hasPhoto && ctx.school.require_photo_approval && !ctx.isAdmin;
   const supabase = await supabaseServer();
+  let media_path: string | null = null;
+  if (hasPhoto) {
+    try { media_path = await uploadObservationPhoto(supabase, ctx.school.id, file as File); }
+    catch (e) { return { error: e instanceof Error ? e.message : 'Photo upload failed.' }; }
+  }
   const { data, error } = await supabase.from('observations').insert({
     school_id: ctx.school.id, author_id: ctx.userId, body, tags: parseTags(str(form, 'tags')),
-    lesson_id: str(form, 'lesson_id') || null, shared_with_family: form.get('share') === 'on',
+    lesson_id: str(form, 'lesson_id') || null, shared_with_family: form.get('share') === 'on', media_path, approved: !needsApproval,
   }).select('id').single();
-  if (error) return { error: isMissingSchema(error) ? MIGRATION_NOTE : error.message };
+  if (error) {
+    if (media_path) await supabase.storage.from('media').remove([media_path]);
+    return { error: isMissingSchema(error) ? MIGRATION_NOTE : error.message };
+  }
   const link = await supabase.from('observation_children').insert(children.map((child_id) => ({ observation_id: data.id, child_id })));
   if (link.error) {
     await supabase.from('observations').delete().eq('id', data.id);
+    if (media_path) await supabase.storage.from('media').remove([media_path]);
     return { error: link.error.message };
   }
   refresh();
-  return { ok: true, message: form.get('share') === 'on' ? 'Saved and shared with the family.' : 'Saved. Only staff can see it.' };
+  const shared = form.get('share') === 'on';
+  return { ok: true, message: !shared ? 'Saved. Only staff can see it.'
+    : needsApproval ? 'Saved. The family will see it once a director approves the photo.' : 'Saved and shared with the family.' };
 }
 
 export async function setShared(form: FormData) {

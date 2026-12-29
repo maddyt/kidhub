@@ -18,7 +18,17 @@ export default async function ApprovalsPage() {
     supabase.from('guardians').select('child_id, profile_id, relationship, access, profile:profiles(full_name, email), child:children!inner(first_name, last_name, school_id)')
       .eq('child.school_id', ctx.school.id).eq('video_approved', false),
   ]);
-  const urls = await signPhotos(supabase, (photos ?? []).map((p) => p.photo_path));
+  // Observation photos waiting for approval (0004_montessori.sql; none before it is run).
+  const obs = await supabase.from('observations').select('id, body, media_path, observed_at, kids:observation_children(child:children(first_name, last_name))')
+    .eq('school_id', ctx.school.id).eq('approved', false).not('media_path', 'is', null).order('observed_at', { ascending: false });
+  const one0 = (x: any) => (Array.isArray(x) ? x[0] : x);
+  const items = [
+    ...(photos ?? []).map((p: any) => ({ id: p.id, kind: 'activity', path: p.photo_path, at: p.occurred_at, note: p.note,
+      who: `${one0(p.child)?.first_name ?? ''} ${one0(p.child)?.last_name ?? ''}`.trim() })),
+    ...(obs.error ? [] : obs.data ?? []).map((o: any) => ({ id: o.id, kind: 'observation', path: o.media_path, at: o.observed_at, note: o.body,
+      who: (o.kids ?? []).map((k: any) => one0(k.child)?.first_name).filter(Boolean).join(', ') })),
+  ];
+  const urls = await signPhotos(supabase, items.map((p) => p.path));
   const one = (x: any) => (Array.isArray(x) ? x[0] : x);
 
   return (
@@ -27,15 +37,16 @@ export default async function ApprovalsPage() {
       <section className="card">
         <h2 className="h2 mb-1">Photos awaiting approval</h2>
         <p className="muted mb-3">Turn approval on or off in <Link href="/settings" className="underline">Settings</Link> (currently {ctx.school.require_photo_approval ? 'on' : 'off'}).</p>
-        {(photos ?? []).length === 0 ? <Empty>No photos waiting.</Empty> : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(photos ?? []).map((p: any) => (
+        {items.length === 0 ? <Empty>No photos waiting.</Empty> : (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => (
             <li key={p.id} className="rounded-lg border border-rule p-2">
-              {p.photo_path && urls.get(p.photo_path) && <img src={urls.get(p.photo_path)} alt="" className="aspect-video w-full rounded object-cover" />}
-              <div className="mt-1 text-sm font-medium">{one(p.child)?.first_name} {one(p.child)?.last_name} · {formatTime(p.occurred_at, ctx.school.timezone)}</div>
-              {p.note && <div className="muted text-xs">{p.note}</div>}
+              {p.path && urls.get(p.path) && <img src={urls.get(p.path)} alt="" className="aspect-video w-full rounded object-cover" />}
+              <div className="mt-1 text-sm font-medium">{p.who} · {formatTime(p.at, ctx.school.timezone)}{p.kind === 'observation' && <span className="muted font-normal"> · observation</span>}</div>
+              {p.note && <div className="muted line-clamp-3 text-xs">{p.note}</div>}
               <div className="mt-2 flex gap-2">
-                <form action={reviewPhoto}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="decision" value="approve" /><button className="btn-primary btn-sm">Approve</button></form>
-                <form action={reviewPhoto}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="decision" value="reject" /><button className="btn-danger btn-sm">Delete</button></form>
+                <form action={reviewPhoto}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="kind" value={p.kind} /><input type="hidden" name="decision" value="approve" /><button className="btn-primary btn-sm">Approve</button></form>
+                <form action={reviewPhoto}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="kind" value={p.kind} /><input type="hidden" name="decision" value="reject" />
+                  <button className="btn-danger btn-sm">{p.kind === 'observation' ? 'Remove photo' : 'Delete'}</button></form>
               </div>
             </li>
           ))}</ul>

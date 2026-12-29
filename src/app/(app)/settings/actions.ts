@@ -31,6 +31,7 @@ export async function saveClassroom(_: ActionResult, form: FormData): Promise<Ac
     diaper_interval_min: int(form, 'diaper_interval_min'), bottle_interval_min: int(form, 'bottle_interval_min'),
     // Only sent when the form shows it (Montessori schools), so classrooms still save before 0004 is run.
     ...(form.has('program_level') ? { program_level: isProgramLevel(str(form, 'program_level')) ? str(form, 'program_level') : null } : {}),
+    ...(form.has('age_range') ? { age_range: str(form, 'age_range').slice(0, 20) || null } : {}),
   };
   if (!row.name) return { error: 'Name the classroom.' };
   const id = str(form, 'id');
@@ -70,7 +71,7 @@ export async function updateMontessori(_: ActionResult, form: FormData): Promise
   const { error } = await supabase.from('schools').update({
     program_type: form.get('enabled') === 'on' ? 'montessori' : 'general',
     montessori: {
-      staff_title: str(form, 'staff_title').slice(0, 30) || 'Guide', labels,
+      staff_title: str(form, 'staff_title').slice(0, 30) || 'Guide', room_term: str(form, 'room_term').slice(0, 30) || 'Classroom', labels,
       use_planned: form.get('use_planned') === 'on', use_represent: form.get('use_represent') === 'on',
       coverage_days: Number.isInteger(days) ? Math.min(60, Math.max(3, days)) : 10,
     },

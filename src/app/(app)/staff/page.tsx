@@ -10,6 +10,7 @@ import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { CopyField } from '@/components/CopyField.tsx';
 import { clockIn, clockOut, changeRoom, addCert, deleteCert, inviteStaff, setStaffRole, resetStaffMfa } from './actions.ts';
 import { deleteInvite } from '../children/actions.ts';
+import { resolveSettings } from '@/lib/domain/montessori.ts';
 
 export const metadata = { title: 'Staff' };
 
@@ -29,7 +30,8 @@ export default async function StaffPage() {
 
   const [{ data: rooms }, { data: staff }, { data: owners }, { data: shifts }, { data: certs }, { data: invites }, origin] = await Promise.all([
     supabase.from('classrooms').select('id, name').eq('school_id', ctx.school.id).order('name'),
-    supabase.from('school_staff').select('profile_id, role, profile:profiles(full_name, email)').eq('school_id', ctx.school.id),
+    // '*' so guide_role (0005_montessori_details.sql) is read when it exists.
+    supabase.from('school_staff').select('*, profile:profiles(full_name, email)').eq('school_id', ctx.school.id),
     supabase.from('org_owners').select('profile_id, profile:profiles(full_name, email)').eq('org_id', ctx.school.org_id),
     supabase.from('shifts').select('id, profile_id, classroom_id, clock_in_at, clock_out_at').eq('school_id', ctx.school.id).gte('clock_in_at', since).order('clock_in_at'),
     supabase.from('certifications').select('id, profile_id, name, expires_on').eq('school_id', ctx.school.id).order('expires_on'),
@@ -41,8 +43,13 @@ export default async function StaffPage() {
   const people = [
     ...(owners ?? []).map((o: any) => ({ id: o.profile_id, name: one(o.profile)?.full_name || one(o.profile)?.email, role: 'owner' })),
     ...(staff ?? []).filter((s: any) => !(owners ?? []).some((o: any) => o.profile_id === s.profile_id))
-      .map((s: any) => ({ id: s.profile_id, name: one(s.profile)?.full_name || one(s.profile)?.email, role: s.role as string })),
-  ];
+      .map((s: any) => ({ id: s.profile_id, name: one(s.profile)?.full_name || one(s.profile)?.email, role: s.role as string, guide: (s.guide_role ?? null) as string | null })),
+  ] as { id: string; name: string; role: string; guide?: string | null }[];
+  // Montessori schools: teachers can be labelled Lead or Assistant Guide (permissions stay those of a teacher).
+  const m = resolveSettings(ctx.school.program_type, ctx.school.montessori);
+  const roleValue = (p: { role: string; guide?: string | null }) => (p.role === 'teacher' && m.enabled && p.guide ? `teacher:${p.guide}` : p.role);
+  const roleLabel = (p: { role: string; guide?: string | null }) => p.role !== 'teacher' || !m.enabled ? p.role
+    : p.guide === 'lead' ? `Lead ${m.staffTitle}` : p.guide === 'assistant' ? `Assistant ${m.staffTitle}` : m.staffTitle;
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
   const roomName = new Map((rooms ?? []).map((r) => [r.id, r.name]));
   const open = (shifts ?? []).filter((s) => !s.clock_out_at);
@@ -137,11 +144,16 @@ export default async function StaffPage() {
         <section className="card">
           <h2 className="h2 mb-2">Team</h2>
           <table className="table"><tbody>{people.map((p) => (
-            <tr key={p.id}><td className="font-medium">{p.name}</td><td className="capitalize">{p.role}</td>
+            <tr key={p.id}><td className="font-medium">{p.name}</td><td className="capitalize">{roleLabel(p)}</td>
               <td className="text-right">{p.role !== 'owner' && p.id !== ctx.userId && (
                 <form action={setStaffRole} className="inline-flex gap-1">
                   <input type="hidden" name="school_id" value={ctx.school.id} /><input type="hidden" name="profile_id" value={p.id} />
-                  <select name="role" defaultValue={p.role} className="input w-32 py-1 text-xs" aria-label="Role"><option value="teacher">Teacher</option><option value="director">Director</option><option value="remove">Remove</option></select>
+                  <select name="role" defaultValue={roleValue(p)} className="input w-40 py-1 text-xs" aria-label="Role">
+                    {m.enabled ? (<>
+                      <option value="teacher">{m.staffTitle}</option><option value="teacher:lead">Lead {m.staffTitle}</option><option value="teacher:assistant">Assistant {m.staffTitle}</option>
+                    </>) : <option value="teacher">Teacher</option>}
+                    <option value="director">Director</option><option value="remove">Remove</option>
+                  </select>
                   <button className="btn-secondary btn-sm">Update</button>
                 </form>)}
                 {ctx.role === 'owner' && p.role !== 'owner' && p.id !== ctx.userId && (
