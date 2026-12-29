@@ -45,7 +45,7 @@ A packet with an image provider configured gets, per illustrated term (up to 4):
 - **FERPA/SIS/SOC 2 dashboards, PowerSchool sync** — the packet pipeline needs no student PII to run; KidHub's existing privacy/audit posture already covers the one place it touches real data (an optional `child_id` tag). Re-add only if a school specifically asks.
 - **Director "Curiosity Leaderboard" analytics, governance toggles** — v2 material once there's real usage to show.
 - **SAM2 segmentation** — see §3; FLUX is prompted directly for a highlighted variant instead, with the VLM judge catching an illustration that drifted too far.
-- **A background job queue for the image pipeline** — `src/lib/packets/illustrations.ts` generates all illustrations for one packet in parallel (`Promise.allSettled`) rather than queuing them, so the whole request still fits in one Vercel function call (`maxDuration = 60` on both packet-request actions). This is a real time budget, not a generous one: watch for timeouts as usage grows, and move to a background job before raising `MAX_ILLUSTRATED_TERMS` or adding the highlighted-variant pass above.
+- **A background job queue for the image pipeline** — `src/lib/packets/illustrations.ts` generates all illustrations for one packet in parallel (`Promise.allSettled`) rather than queuing them, so the whole request still fits in one Vercel function call. The time limit is `maxDuration = 300` (seconds), exported by the two pages whose server actions run the pipeline (`src/app/(app)/packets/page.tsx` and `src/app/(app)/family/packets/page.tsx`; it can't be exported from the `'use server'` file itself). 300 seconds needs a Vercel plan and runtime that allow it, so check Vercel's current function-duration limits for your plan. This is a real time budget, not a generous one, and a long request also costs more: watch for timeouts as usage grows, and move to a background job before raising `MAX_ILLUSTRATED_TERMS` or adding the highlighted-variant pass above.
 
 ## 5. Guardrails already in place
 
@@ -55,7 +55,7 @@ A packet with an image provider configured gets, per illustrated term (up to 4):
 
 ## 6. Open follow-ups
 
-1. If usage grows: move image generation to a background job instead of inline in the request, and/or raise `MAX_ILLUSTRATED_TERMS` past 4 — not before, given the `maxDuration = 60` budget.
+1. If usage grows: move image generation to a background job instead of inline in the request, and/or raise `MAX_ILLUSTRATED_TERMS` past 4 — not before, given the 300-second `maxDuration` budget.
 2. Add the highlighted-variant pass (base image + a separate crimson-highlighted image per term) once there's real usage to justify doubling the image calls — see §3's "Known simplification."
 3. Once PRD-MONTESSORI.md's curriculum library (F2) ships, add a nullable `lesson_id` to `packet_requests` so a packet can attach to a real lesson instead of a free-text topic, and surface "Generate a packet for this" from F3.5's "Ready for next" suggestions.
 4. Re-run `npm run typecheck`, `npm run test:db` and `npm run build` once `npm install` can reach the registry from wherever this is deployed — it couldn't from this session's sandbox. `npm test` (including `tests/pdf-writer.test.ts`) runs fine without `node_modules`; `pdf-writer.ts` deliberately has no `'server-only'` guard — see the comment there — specifically so this stays testable with plain `node --test`. `tests/db/*.test.ts` still needs real `node_modules` (PGlite) and only runs in CI.

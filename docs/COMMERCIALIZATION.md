@@ -57,22 +57,22 @@
 | Subsidy/state reporting, lesson plans, payroll sync | Expected by a meaningful share of centers (verify which, by state). |
 | Enterprise security posture (MFA, audit log, SOC 2) | Multi-site operators and their insurers will ask. |
 
-### Known technical gaps in the current code (must fix before real customer data)
-These come from a review of this repository. Each is covered in detail in §9.
+### Known technical gaps from the first code review, and their status
+These came from a review of this repository; §9 has the detail. ✅ fixed · ◐ partly done · ⬜ open.
 
-1. **Invite sign-up doesn't verify email ownership.** `joinWithNewAccount` creates users with `email_confirm: true`. For invites without a locked email, a person could register under someone else's email address.
-2. **No application-level rate limiting** on login, invite join, owner sign-up or demo setup. All sign-ins come from Vercel's server IPs, so Supabase's per-IP auth limits don't protect individual accounts.
-3. **Owner sign-up is protected only by a shared code** (`OWNER_SIGNUP_CODE`).
-4. **Camera stream URLs are long-lived.** `my_video_feeds()` returns the raw `stream_url` to approved families. Anyone they share it with can watch outside the allowed window.
-5. **Signed photo URLs last 1 hour** and can be forwarded during that time.
-6. **No audit log** of who viewed or changed what, e.g. who checked a child out, who approved video, who changed a pickup list.
-7. **No MFA**, and no session controls for staff such as shared classroom tablets or idle timeouts.
-8. **No security headers** (Content-Security-Policy, HSTS, frame-ancestors).
-9. **Demo mode must be off in production.** The demo setup page deletes and recreates demo accounts. It's gated by the sign-up code, but it shouldn't exist in production builds at all.
-10. **RLS helper functions run per row.** That's fine at pilot scale, but slow at thousands of children (see §11).
-11. **The Supabase free tier pauses inactive projects** and has no point-in-time recovery. That's unsuitable for production data.
+1. ✅ **Invite sign-up didn't verify email ownership.** Fixed: every invitation is locked to an email address, and the account is created only for that address.
+2. ✅ **No application-level rate limiting.** Fixed: sign-in, sign-up, joins, password reset, demo setup, the AI assistant and video links are rate-limited (`supabase/migrations/0002_security.sql`). The limiter allows requests if its own database call fails; add an alert for that ([§12.3](#123-monitoring-and-on-call)).
+3. ◐ **Owner sign-up protected only by a shared code.** The code is now rate-limited and checked in constant time. Self-serve sign-up with email verification is still Phase 4.
+4. ✅ **Camera stream URLs were long-lived.** Fixed: the server re-checks permission and issues playback links every ~10 minutes; with Mux signed playback the link itself expires.
+5. ✅ **Photo links lasted 1 hour.** Fixed: 10 minutes.
+6. ✅ **No audit log.** Fixed: append-only audit log of sensitive changes and camera views.
+7. ✅ **No MFA.** Fixed: two-step verification, required for owners and directors and enforced in the database. (Shared-tablet session controls are still to do.)
+8. ✅ **No security headers.** Fixed: CSP with per-request nonces, HSTS and related headers.
+9. ◐ **Demo mode in production.** The demo is rate-limited and walled off from real data, but a separate production deployment (own Supabase project, demo mode off) is still needed.
+10. ◐ **RLS helper functions run per row.** Key indexes added; the policy rewrites in §11.2 remain.
+11. ⬜ **The Supabase free tier pauses inactive projects** and has no point-in-time recovery. Needs a paid plan: an account action, not code.
 
-> **Update: code fixes shipped** (see `supabase/migrations/0002_security.sql` and the README's *Security controls*). Done: #1 (email-locked invitations), #2 (rate limiting), #3 (sign-up code is now rate-limited and compared in constant time; full self-serve sign-up with email verification is still Phase 4), #4 (server-issued, re-checked playback links; Mux signed URLs that expire), #5 (10-minute photo links), #6 (audit log), #7 (two-step verification, required for owners and directors and enforced in the database), #8 (CSP with nonces + security headers). Partly done: #9 (the demo is rate-limited and walled off from real data, but a separate production deployment with demo mode off is still needed), #10 (key indexes added; policy rewrites remain). Still open: #11 (paid Supabase plan: an account action, not code). Also added: password reset by email (needs SMTP configured), account deletion that keeps school records, CI on every push.
+Also added since that review: password reset by email (needs SMTP configured), account deletion that keeps school records, CI on every push, and the **Product & roadmap** pages that render these docs in the portal.
 
 ---
 
@@ -138,7 +138,7 @@ Phases overlap. Phase 3 work starts as soon as the Phase 2 data model is stable.
 - [ ] Use a simple written agreement covering data handling, the right to stop at any time, and the discount.
 
 ### 4.4 Name, brand and entity
-- [ ] **Check the name.** "KidHub" is a working name. Run trademark searches (USPTO TESS and state registers), domain availability and app store name collisions *before* investing in the brand. Budget for a trademark attorney.
+- [ ] **Choose a new name (urgent).** "KidHub" is taken: Unleashed Brands (Urban Air, The Little Gym, Sylvan Learning and others) launched a free family app called **KidHub** on June 3, 2026, on the App Store and Google Play, and it also tracks children's milestones ([press release](https://www.prnewswire.com/news-releases/unleashed-brands-launches-kidhub-a-new-app-helping-parents-track-their-childs-growth-beyond-credentials-302789539.html)). Pick a new name before any App Store listing, domain, collateral or legal spend. Run trademark searches (USPTO and state registers), domain availability and app store name checks, and budget for a trademark attorney.
 - [ ] Form a legal entity (typically an LLC or C-corp; a C-corp if you plan to raise venture money). Open a business bank account.
 - [ ] Get cyber liability and errors & omissions insurance quotes. Childcare customers and their insurers may require certificates.
 
@@ -367,11 +367,11 @@ Switching cost is the main barrier. Remove it.
 ### 10.2 Laws and frameworks to evaluate (US-focused; confirm applicability)
 | Area | Why it may apply | Questions for counsel |
 |---|---|---|
-| **COPPA** (Children's Online Privacy Protection Act) | The service handles personal information about children under 13, and some features (photos, video) involve children directly | Do we rely on the center's authorization? Do the 2025 rule amendments change anything for us? What are the retention requirements? |
+| **COPPA** (Children's Online Privacy Protection Act) | The service handles personal information about children under 13, and some features (photos, video) involve children directly. **The amended rule (published April 22, 2025) has been fully in force since April 22, 2026.** Per the Federal Register notice and law-firm summaries: "personal information" now includes **biometric identifiers** (e.g. facial templates, voiceprints); children's data may be kept only as long as reasonably necessary, never indefinitely; operators must **publish a written data-retention policy**; and the amendments add other obligations (e.g. a written information-security program, separate consent for some third-party disclosures) to confirm with counsel | Can we rely on the center's authorization, given that the amendments did not codify a school-authorization exception? What must our posted retention policy say? Which sub-processors (AI, email, video) count as third-party disclosures? |
 | **FERPA** | Some customers (public pre-K, Head Start, school-district programs) may hold education records subject to FERPA | Do we need "school official" contract terms for those customers? |
 | **State student/child privacy laws** (e.g. California's SOPIPA) | Many states regulate operators of services used for K‑12 and sometimes pre-K | Which states are our launch markets, and do their laws reach early childhood? |
 | **State consumer privacy laws** (e.g. CCPA/CPRA and similar laws in other states) | Parents and staff are consumers; children's data is often treated as sensitive | Service-provider contract terms, handling of data-subject requests, sensitive data rules |
-| **Biometric privacy laws** (e.g. Illinois BIPA, Texas, Washington) | Any face recognition or face geometry from video | Avoid entirely unless counsel approves a compliant program |
+| **Biometric privacy laws** (e.g. Illinois BIPA, Texas, Washington) and COPPA's biometric definition | Any face recognition or face geometry from video; **voiceprints** if voice notes are stored | Avoid face recognition entirely unless counsel approves a compliant program. For voice capture (PRD F4.4): transcribe, then discard the audio, and never store children's voices |
 | **Childcare licensing rules** (per state) | Required records (attendance, incidents, medication, immunizations), retention periods, camera rules in some states | Retention periods by record type; whether digital sign-in satisfies state requirements |
 | **Video and recording laws** | Audio recording consent laws differ by state; employee notice for workplace video | Should we disable audio by default? What signage and notices are needed? |
 | **CAN-SPAM / TCPA** | Email and SMS to parents | Opt-in and opt-out handling, especially for SMS |
@@ -394,7 +394,8 @@ Switching cost is the main barrier. Remove it.
 | Audit logs | At least 1 year; longer for enterprise plans |
 | Backups | Rolling window (e.g. 30 days). Deletions propagate as backups age out; document this in the DPA |
 
-- [ ] Automated retention jobs per table, with deletion logged.
+- [ ] **Publish a written data-retention policy** (required by the amended COPPA rule): what children's data is collected, why, and how long each kind is kept. Required before families beyond the pilot sign up.
+- [ ] Automated retention jobs per table, with deletion logged. Also required before families beyond the pilot sign up: the amended COPPA rule forbids keeping children's data indefinitely.
 - [ ] Off-boarding: when a center leaves, export → confirm → delete within a stated period, then issue a deletion certificate.
 - [ ] Storage cleanup: delete orphaned media files (the demo removal today leaves storage objects behind).
 
@@ -495,7 +496,7 @@ Rough data volume at the design ceiling: 5,000 centers × 500 children × 30 ent
 - A paper fallback kit for centers: printable daily roster with pickups and allergies, generated each morning and also sent to directors by email.
 
 ### 12.3 Monitoring and on-call
-- Alerts for error rate, latency, failed cron runs (billing), failed notifications and video ingest drops.
+- Alerts for error rate, latency, failed cron runs (billing), failed notifications and video ingest drops, and for the rate limiter falling back to allowing requests because its own database call failed (it logs `rate limiter unavailable`).
 - On-call rotation covering 6am–8pm in every customer timezone, with escalation.
 - Post-incident reviews shared with affected customers.
 
@@ -581,6 +582,8 @@ Pen test                                ▲ (pre-GA)                    ▲ (ann
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Centers won't switch mid-contract | High | High | Contract-overlap credits; target renewal dates; side-by-side pilots |
+| **Incumbents close the Montessori gap.** Brightwheel, one of the apps the pilot school already uses, now advertises an AMS/AMI-aligned scope & sequence and observation tracking ([COMPETITIVE.md](COMPETITIVE.md)) | High | High | Verify what Bright Star's Brightwheel plan includes before pitching Montessori features as a reason to switch; lead with what a combined platform does that Brightwheel + WatchMeGrow can't |
+| **Market consolidation.** Procare acquired Playground (Sept 2026); larger vendors can bundle and discount | Medium | Medium | Compete on Montessori depth, privacy and service, not breadth; keep data export open so switching to us is low-risk |
 | Incumbents respond with bundles or discounts | Medium | Medium | Compete on multi-site and integrated safety, not only price; deep switching support |
 | Security or privacy incident involving children's data | Low–Medium | Severe | Everything in §9–10; insurance; incident drills; a minimal-data design |
 | Video legal exposure (state rules, custody disputes, recordings) | Medium | High | Center-controlled permissions (exist), no recording by default, legal templates, custody workflows, audit trail |
@@ -603,6 +606,8 @@ Pen test                                ▲ (pre-GA)                    ▲ (ann
 - [ ] Audit log on sensitive tables
 - [ ] RLS tests in CI; every table checked
 - [ ] Terms, Privacy Policy, DPA, sub-processor list published
+- [ ] Written data-retention policy published and automated retention jobs running (amended COPPA rule)
+- [ ] New product name chosen ("KidHub" is taken)
 - [ ] Error tracking, uptime monitoring, status page
 - [ ] Backup restore tested
 - [ ] Incident response plan and breach-notification matrix

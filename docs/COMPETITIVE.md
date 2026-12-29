@@ -1,9 +1,9 @@
-# Competitive feature list: KidHub vs msphere vs Illumine
+# Competitive feature list: KidHub vs msphere, Illumine and others
 
 | | |
 |---|---|
-| **Purpose** | Know exactly where KidHub stands against the two Montessori-focused platforms Bright Star Children's Montessori is most likely to compare it with, and what to build next |
-| **Researched** | December 11, 2026, from each company's own public website and App Store listing ([§8](#8-sources)). Third-party review figures are labeled as such. |
+| **Purpose** | Know exactly where KidHub stands against the platforms Bright Star Children's Montessori is most likely to compare it with, and what to build next |
+| **Researched** | msphere and Illumine on December 11, 2026; Transparent Classroom, Brightwheel's Montessori offering and Procare + Playground added December 29, 2026. All from each company's own public pages ([§8](#8-sources)); third-party figures are labeled as such. |
 | **Related** | [PRD-MONTESSORI.md](PRD-MONTESSORI.md) (what we're building), [COMMERCIALIZATION.md](COMMERCIALIZATION.md) (roadmap), [PACKET-GENERATOR.md](PACKET-GENERATOR.md) |
 
 > **How to read this.** Competitor columns reflect what each company **says on its own public pages**, not a hands-on test. Marketing pages can overstate, and features differ by plan. Book a demo with each before quoting any of this to a customer, and re-check every quarter. Never publish a comparison page from this without legal review (see COMMERCIALIZATION §7.4).
@@ -33,7 +33,13 @@
   - **The Packet Generator:** a curiosity question becomes a printable, illustrated Montessori packet.
 - **Curriculum content is the competitors' strongest asset.** msphere licenses materials from **Montessori Teacher Preparation of Washington (MTP)**, a Washington training center. Illumine ships **"AMI- and AMS-aligned lesson sets"** and partners with **The Montessori Foundation** and its president, Tim Seldin. KidHub has no licensed content, and the PRD forbids copying training albums.
 - **msphere is local to Bright Star.** Its advisors and licensed materials come from MTP of Washington, and Bright Star is in Washington. If Bright Star's guides trained at MTP, msphere's materials will feel familiar to them. Ask about this early.
-- **Price signal:** msphere publishes **$4.99 per active student per month**, flat. Illumine publishes no prices: plans are sized by number of centers, with monthly to annual contracts.
+- **Price signal:** msphere publishes **$4.99 per active student per month**, flat. Illumine publishes no prices: plans are sized by number of centers, with monthly to annual contracts. Transparent Classroom publishes **$2.00 per child per month**.
+
+**Added December 29, 2026:**
+- **Brightwheel already offers Montessori record keeping, and Bright Star already uses Brightwheel.** Its Montessori page advertises a pre-loaded, AMS- and AMI-aligned scope & sequence (Practical Life, Sensorial, Language, Math, Cultural), observation-based progress tracking (work cycle, lessons presented, milestones mastered), lesson plans, and sharing progress with families. **Before pitching Montessori features as a reason to switch, find out what Bright Star's Brightwheel plan includes and whether its guides use it.** The case for switching then rests on what Brightwheel + WatchMeGrow can't do together.
+- **Transparent Classroom is the Montessori record-keeping benchmark.** It says it's used by **over 2,980 Montessori schools**, at **$2.00 per child per month**, and appears to be Seattle-based. Its strengths are classroom depth: a progress grid, **work curves** (concentration over a work period), standards tracking, flexible lesson planning, customizable conference reports, and AMI/AMS lesson sets. It's a record-keeping tool more than an operations platform: billing and live video aren't on its public pages.
+- **The market is consolidating.** **Procare acquired Playground** on September 14, 2026. Both now belong to Roper Technologies and run separately for now. Playground's AI, **Camber**, answers inquiry calls, creates CRM leads, answers staff policy questions and drafts lesson plans. Procare (40,000+ centers) has launched AI payment-matching agents. Neither markets Montessori-specific record keeping as deeply as the others here.
+- **"KidHub" is taken.** Unleashed Brands launched a free family app called KidHub on June 3, 2026 (see COMMERCIALIZATION §4.4). It isn't a childcare-management competitor, but the product needs a new name.
 
 ---
 
@@ -50,6 +56,19 @@
 | Switching help | Not stated | "White-Glove Migration", "We switch you over in 4 hours"; a specific migration offer for Transparent Classroom users |
 | Security claims | "Student data is encrypted at rest and in transit" | "We put child privacy & protection first" (no specifics on the pages read) |
 | Other | Donates $1/day per school to early-childhood charity | Office addresses in Delaware (US), Singapore and Kuala Lumpur |
+
+### Other platforms worth knowing (added December 29, 2026)
+
+| | **Transparent Classroom** | **Brightwheel (Montessori)** | **Procare + Playground** |
+|---|---|---|---|
+| What it is | Montessori record keeping: "Designed by Montessorians, for Montessorians" | General childcare platform with a Montessori offering; **already used by Bright Star** | Two general childcare platforms under one owner (Roper Technologies), run separately for now |
+| Montessori depth | Lesson sets for AMI Toddler, Primary and Elementary and AMS Elementary; progress grid; **work curves**; standards (CCSS, TEKS, many US states); lesson planning by day, child or lesson; conference report templates | AMS- and AMI-aligned scope & sequence "built by a credentialed Montessori educator"; observation-based progress tracking; lesson plans | Not marketed in depth on the pages read (Playground has a blog post pitching itself to Montessori programs) |
+| Operations | Daily tracking (food, naps, toileting), forms, attendance and signatures for state licensing (staff, shared tablet or parent's phone), enrollment sessions, Google Calendar | Billing with autopay, contactless check-in, ratios, messaging | Billing, attendance, compliance; Procare AI payment agents; Playground's Camber AI for calls, leads, staff questions and lesson-plan drafts |
+| Price | **$2.00 per child per month**; charged only for children enrolled the previous month | Not on the Montessori page | Not published on the pages read |
+| Scale claims | "Over 2,980 Montessori schools" | "4.9 from 170,000+ reviews" (Brightwheel's own claim) | Procare: "40,000+ child care centers"; Playground: "500,000+ owners, directors, teachers, and families" |
+| Notable | Says it **never deletes a child's data unless the school asks**, keeping records free after a child leaves. That is convenient for schools, but worth comparing with the amended COPPA rule's ban on indefinite retention | Offers switching help ("Fast easy onboarding, no matter what you use") | Brightwheel's blog notes Procare's earlier acquisitions were mostly absorbed or retired: a competitor's view, but a real question for Playground customers |
+
+Live video doesn't appear on any of these three pages, which keeps KidHub's privacy-controlled video a differentiator against them (not against Illumine).
 
 **Third-party caution on Illumine:** review-site summaries mention connection issues and describe its live stream as "poor and slow". These are individual reviews, not a test.
 
@@ -157,6 +176,13 @@
 - A big brand partner (The Montessori Foundation), enterprise references (Guidepost), and white-glove migration.
 - Built for multi-site growth, which matters for an owner with several schools.
 
+**Transparent Classroom leads on classroom record-keeping depth**
+- Work curves, standards tracking and flexible lesson-planning layouts that guides know well; a low, transparent price ($2/child/month); a large Montessori user base.
+- Weaker on operations: billing and live video aren't on its public pages.
+
+**Brightwheel leads on incumbency at Bright Star**
+- It's already in place, with billing, check-in and now Montessori scope & sequence. Switching away has to beat "we already have this."
+
 **KidHub leads on privacy, safety and openness**
 - Privacy controls enforced by the database (row-level security), not just the app. That covers live video windows and approvals, expiring links, two-step verification for admins, and an audit log, all tested automatically.
 - Explainable safety alerts that join attendance, staffing, care and compliance.
@@ -209,6 +235,18 @@ Both competitors have content KidHub lacks: msphere licenses MTP of Washington's
 - **Against msphere:** "Everything msphere does for your classrooms, plus live video with real privacy controls, safety alerts across your schools, and a platform built around your own process." Price will be compared with $4.99/student/month.
 - **Against Illumine:** "Montessori-native rather than a daycare platform with a Montessori edition; privacy you can verify; no long contracts." Avoid competing on breadth (Illumine wins that) or on brand partners.
 - **Stop saying** that live video and multi-site oversight are unique to KidHub; both are offered elsewhere.
+- **Against Brightwheel (Bright Star's current app):** lead with what the two-app setup can't do: one login and one record for daily care, Montessori progress and privacy-controlled classroom video, plus safety alerts across schools. Don't lead with Montessori record keeping until we know what Bright Star's Brightwheel plan includes.
+- **Against Transparent Classroom:** match its classroom depth (work curves, lesson planning, conference reports, already in PRD F4.7, F5, F7), then win on everything around the classroom: operations, billing, families and video in one app.
+
+### 5.5 Requirements added from the December 29 review
+
+| Gap | Where it's planned |
+|---|---|
+| Editable group entries (fix a multi-child log for one child or all) | PRD F3.10 (P0) |
+| Work curves and concentration markers | PRD F4.7 (P2) |
+| Tag photos to children and lessons at capture on a phone | PRD F4.8 (P1) |
+| Standards tracking (state early-learning guidelines) | PRD F2.8 (P2) |
+| Attendance reports for state licensing | COMMERCIALIZATION §6.5 |
 
 ---
 
@@ -222,7 +260,7 @@ Both competitors have content KidHub lacks: msphere licenses MTP of Washington's
 | Trial | Demo only | Demo | Public demo already live |
 | Add-ons | None listed | AI pack, Experience Assessments, Premium features (lesson generator) | Live video as an add-on is one option |
 
-For a 100-child school, msphere's list price works out to about $499/month (100 × $4.99), a useful reference point. Comparable Montessori tools seen earlier list from about **$2/student/month** (see PRD-MONTESSORI §14).
+For a 100-child school, msphere's list price works out to about $499/month (100 × $4.99), and Transparent Classroom's about $200/month (100 × $2.00), useful reference points. Montessori Compass lists from about **$2/student/month** (see PRD-MONTESSORI §14). Brightwheel and Procare/Playground don't publish prices on the pages read.
 
 ---
 
@@ -240,6 +278,7 @@ For a 100-child school, msphere's list price works out to about $499/month (100 
 - Which content is included: AMI, AMS, licensed or written in-house?
 
 **Bright Star**
+- Which Brightwheel plan does the school have, and does it include the Montessori scope & sequence and observation tracking? Do the guides use them, or do they keep records elsewhere (paper, Transparent Classroom, another app)?
 - Which training center did the guides attend (MTP of Washington, or another)?
 - Has the school been approached by msphere or Illumine? What did they quote?
 - Which of the must-haves in [§5.1](#51-must-haves-to-be-considered-at-all-montessori-sale) would block a switch?
@@ -253,6 +292,15 @@ Read directly on December 11, 2026:
 - msphere: [home page](https://msphere.biz/) (features, Bloom AI, MTP partnership, FAQ), [features](https://msphere.biz/features), [pricing](https://msphere.biz/pricing), [compare](https://msphere.biz/compare)
 - [msphere on the App Store](https://apps.apple.com/us/app/msphere/id6777834759) (rating count, feature description, privacy labels)
 - Illumine: [Montessori software page](https://illumine.app/montessori-software) (feature checklist, testimonials, migration), [pricing](https://illumine.app/pricing) (plans, AI features, contract terms). The ad landing page ([explore.illumine.app/montessori-software](https://explore.illumine.app/montessori-software)) only loads with JavaScript, so its text could not be read.
+
+Read directly on December 29, 2026:
+
+- Transparent Classroom: [home page](https://www.transparentclassroom.com/) (features, lesson sets, school count, data retention), [pricing](https://www.transparentclassroom.com/pricing?locale=en)
+- Brightwheel: [Montessori page](https://mybrightwheel.com/montessori/) (scope & sequence, progress tracking); [blog post on Procare acquiring Playground](https://mybrightwheel.com/blog/procare-acquires-playground-vs-brightwheel) (a competitor's view)
+- Playground: [Camber AI page](https://www.tryplayground.com/ai)
+- Procare: [home page](https://www.procaresoftware.com/) (center count, AI payment agents)
+- [Procare's announcement of the Playground acquisition](https://finviz.com/news/391719/procare-solutions-acquires-playground-combining-industry-leading-expertise-with-innovative-ai-powered-child-care-technology) (September 14, 2026)
+- [Unleashed Brands launches KidHub](https://www.prnewswire.com/news-releases/unleashed-brands-launches-kidhub-a-new-app-helping-parents-track-their-childs-growth-beyond-credentials-302789539.html) (June 3, 2026)
 
 Third-party (not verified by us):
 - [Illumine on Capterra](https://www.capterra.com/p/184692/Illumine/reviews/) (4.4/5, 106 reviews)

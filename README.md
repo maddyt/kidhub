@@ -22,7 +22,7 @@ You need free accounts on **GitHub**, **Supabase** and **Vercel**.
 
 ### 1. Database (Supabase)
 1. Create a project at [supabase.com](https://supabase.com) (free tier is fine). Pick a region near the schools.
-2. Open **SQL Editor → New query**, paste the whole of [`supabase/migrations/0001_kidhub.sql`](supabase/migrations/0001_kidhub.sql), and click **Run**. Then do the same with [`supabase/migrations/0002_security.sql`](supabase/migrations/0002_security.sql) (security hardening: two-step verification enforcement, audit log, rate limiting).
+2. Open **SQL Editor → New query**, paste the whole of [`supabase/migrations/0001_kidhub.sql`](supabase/migrations/0001_kidhub.sql), and click **Run**. Then do the same, in order, with [`supabase/migrations/0002_security.sql`](supabase/migrations/0002_security.sql) (security hardening: two-step verification enforcement, audit log, rate limiting) and [`supabase/migrations/0003_packets.sql`](supabase/migrations/0003_packets.sql) (Packet Generator). Every file in `supabase/migrations/` must be run once, in number order; when a new one appears in a later update, run just that one.
 3. From **Project Settings → API**, copy the **Project URL**, the **anon public** key and the **service_role** key.
 
 No email setup is needed to get started. Accounts are created by invitation links that are locked to the invited person's email address.
@@ -44,7 +44,10 @@ No email setup is needed to get started. Accounts are created by invitation link
 | `NEXT_PUBLIC_DEMO_MODE` | `true` while trying it out, `false` for real use |
 | `DEMO_PASSWORD` | password for the demo accounts |
 | `ANTHROPIC_API_KEY` | optional; turns on the AI assistant |
+| `GOOGLE_API_KEY` | optional; illustrated picture cards in Packet Generator (Google Gemini, the default image provider) |
+| `IMAGE_PROVIDER` | optional; `gemini` (default) or `fal`, which then uses `FAL_API_KEY` instead |
 | `BRAVE_SEARCH_API_KEY` | optional; enables external PDF suggestions in Packet Generator |
+| `PRODUCT_DOCS_VIEWERS` | optional; extra emails (comma-separated) who can read **Product & roadmap** |
 
 3. **Deploy.** Vercel's daily cron (in `vercel.json`) issues recurring invoices each morning.
 
@@ -145,9 +148,9 @@ Stack: Next.js 15 (App Router, server actions), Supabase (Postgres, auth, storag
 
 ## Status and roadmap
 
-**Built and tested:** attendance with pickup validation, care log and timers, daily reports, milestones/portfolio, enrollment and waitlist, medical/allergy info, staff clock-in with per-room ratios, timesheet CSV for payroll, certifications, recurring and split billing, year-end statements, announcements, realtime messaging, photo approval, camera schedules with family approval, multi-school owner view, alerts, the AI assistant, and the Packet Generator (Montessori packets with AI-illustrated picture cards when `FAL_API_KEY` is set, text-only otherwise; see [`docs/PACKET-GENERATOR.md`](docs/PACKET-GENERATOR.md)).
+**Built and tested:** attendance with pickup validation, care log and timers, daily reports, milestones/portfolio, enrollment and waitlist, medical/allergy info, staff clock-in with per-room ratios, timesheet CSV for payroll, certifications, recurring and split billing, year-end statements, announcements, realtime messaging, photo approval, camera schedules with family approval, multi-school owner view, alerts, the AI assistant, and the Packet Generator (Montessori packets with AI-illustrated picture cards when an image provider is configured, `GOOGLE_API_KEY` by default, text-only otherwise; see [`docs/PACKET-GENERATOR.md`](docs/PACKET-GENERATOR.md)).
 
-**Verified:** typecheck, production build, 16 unit tests, 23 database tests (policies, MFA enforcement, audit, rate limits), and browser walkthroughs of every role against Postgres 16 + PostgREST, both before and after `0002_security.sql` is applied. CI runs the automated checks on every push. **Not verifiable here:** your live Supabase project and email delivery.
+**Verified:** typecheck, production build, unit tests (`npm test`) and database tests (`npm run test:db`: row-level security, MFA enforcement, audit log, rate limits, packets), all run by CI on every push, and browser walkthroughs of every role against Postgres 16 + PostgREST, both before and after `0002_security.sql` is applied. **Not verifiable here:** your live Supabase project and email delivery.
 
 **Not in this version (from the product doc):**
 - Online payments (Stripe card/ACH). Invoices are marked paid by the office for now.

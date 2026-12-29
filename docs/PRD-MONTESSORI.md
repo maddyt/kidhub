@@ -192,6 +192,7 @@ Priority: **P0** (must for the milestone), **P1** (should), **P2** (could).
 | F3.5 | **"Ready for next"** suggestions per child: lessons whose prerequisites are mastered (or whose previous lesson in sequence is), not yet presented. Suggestions only; the guide decides. | P1 |
 | F3.6 | **Quick capture during the work period**: a compact mobile screen (recent lessons and children first, search), usable one-handed, with entries editable later. | P0 |
 | F3.7 | Bulk actions: mark a lesson presented to a small group; move a child to Mastered after review. | P1 |
+| F3.10 | **Editable group entries:** after logging a lesson or observation for several children at once, the guide can correct it for one child or for all of them, and undo it. Reviews of other products complain that group logs can't be fixed. | P0 |
 | F3.8 | Year-to-year continuity: records follow the child across classrooms and school years; promoting a child to the next level keeps history. | P0 |
 | F3.9 | **No numeric scores, percentages or rankings** in family-facing views. Staff views may show counts (e.g. "lessons presented this month") for planning only. | P0 |
 
@@ -204,9 +205,11 @@ Priority: **P0** (must for the milestone), **P1** (should), **P2** (could).
 | F4.1 | Observation record: one or more children, date/time, **factual narrative**, optional links to lessons and areas, optional photo/video, optional tags (e.g. concentration, independence, social, Grace & Courtesy). | P0 |
 | F4.2 | **Private by default.** Explicit "Share with family" per observation; shared ones appear in the family feed and portfolio. | P0 |
 | F4.3 | **Objectivity prompt**: an optional inline hint encouraging factual language ("what did you see and hear?"); the AI assistant can flag evaluative words for the guide to reconsider (never auto-edits). | P1 |
-| F4.4 | Fast capture: from the child, from the matrix cell, or from the care log; draft autosave; **voice capture** (speak a note in the room, transcribed for the guide to check), which msphere offers. | P1 |
+| F4.4 | Fast capture: from the child, from the matrix cell, or from the care log; draft autosave; **voice capture** (speak a note in the room, transcribed for the guide to check), which msphere offers. Because the amended COPPA rule treats **voiceprints as biometric data**: the audio is transcribed and then **discarded, never stored**; it records the guide only, so capture stops when the guide releases the button; and recordings are never used to identify anyone. | P1 |
 | F4.5 | Existing "Milestone" (observation) care-log entries migrate into the new observation records. | P0 |
 | F4.6 | Observation **search and filter** by child, area, lesson, tag, date, guide. | P1 |
+| F4.7 | **Concentration and work curves:** an optional quick concentration marker on observations, and a per-child work-curve view across the morning (Transparent Classroom offers this). Staff-only, descriptive, never a score. | P2 |
+| F4.8 | **Tag photos at capture:** choose children and the lesson when taking the photo on a phone, instead of tagging later on a computer. | P1 |
 
 ### F5. Lesson planning
 
@@ -448,7 +451,7 @@ create table progress_reports (id uuid primary key default gen_random_uuid(), sc
 | Coverage insights | Staff only; never shown to families |
 
 **Additional rules:**
-- Observations and reports are **education records**: retention follows the school's policy (see COMMERCIALIZATION §10.4). A family export is available on request.
+- Observations and reports are **education records**: retention follows the school's policy (see COMMERCIALIZATION §10.4), within the amended COPPA rule, which forbids keeping children's data indefinitely and requires a **published written retention policy**. A family export is available on request.
 - Media on observations follows the existing photo approval and expiring-link model, extended to video.
 - Report PDFs carry no tracking and are generated on demand.
 - Every change to lesson records, observation sharing, and report status is in the **audit log**.
