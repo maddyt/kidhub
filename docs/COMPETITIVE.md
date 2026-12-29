@@ -26,7 +26,7 @@
 ## 1. The short version
 
 - **Both competitors are "one Montessori platform for the whole school":** record keeping (the Presented/Working/Mastered progress matrix and observations), daily care, family app, admissions, tuition billing with online payments, forms, and native iOS/Android apps. Illumine markets it as "Replace 5 Tools with 1. Purpose-Built for Montessori."
-- **KidHub matches them on daily operations**: attendance with approved-pickup checks, care logs, daily reports, messaging, billing records, staff, multi-school dashboards, security. **It does not yet have Montessori record keeping**: no curriculum library, no progress matrix, no progress or conference reports. That's PRD milestone M1–M2, and it's the gap that decides a Montessori sale.
+- **KidHub matches them on daily operations**: attendance with approved-pickup checks, care logs, daily reports, messaging, billing records, staff, multi-school dashboards, security. **Its Montessori record keeping is new and basic** (December 29, 2026): a curriculum library with a starter list, lesson records and a progress matrix, and observations that are private unless shared ([PRD §6.1](PRD-MONTESSORI.md#61-build-status)). It still has no lesson planning, portfolios, or progress and conference reports (PRD milestone M2), and that's the gap that decides a Montessori sale.
 - **Things I previously described as KidHub advantages are not unique.** Illumine lists **live video access** for parents and **multi-site dashboards**, and msphere supports **multiple campuses**. KidHub's real differences are narrower:
   - **Privacy controls enforced in the database:** per-room camera viewing windows, video approval per family member, expiring video links, two-step verification, and an audit log.
   - **Explainable safety alerts:** ratios, overdue care, missed check-outs, expired certifications.
@@ -82,12 +82,12 @@ Live video doesn't appear on any of these three pages, which keeps KidHub's priv
 
 | Feature | KidHub | msphere | Illumine | KidHub plan |
 |---|---|---|---|---|
-| Curriculum library by Montessori area | ❌ | ✅ "the full Montessori scope", albums | ✅ "AMI- and AMS-aligned lesson sets", "loaded for you" | PRD F2 (M1) |
+| Curriculum library by Montessori area | ◐ starter list for Primary and Toddler (written by us); schools edit and add | ✅ "the full Montessori scope", albums | ✅ "AMI- and AMS-aligned lesson sets", "loaded for you" | PRD F2 (M1, built); import F2.7 |
 | Licensed curriculum content | ❌ | ✅ licensed MTP of Washington materials | ✅ AMI/AMS-aligned sets (licensing not stated) | **New:** content partnership ([§5](#5-what-this-means-for-kidhub)) |
-| Progress statuses | ❌ | ✅ **Presented, Working, Mastered** | ✅ **planned, introduced, practiced, mastered** | PRD F1.4 + F3 (M1); add optional "Planned" |
-| Progress matrix (children × materials) | ❌ | ✅ "tap-and-drag progress matrix" | ✅ "Progress grid" | PRD F3.3 (M1) |
-| Observations from a phone | ◐ "Milestone" entries in the care log | ✅ quick note **or voice capture**, timestamped, attributed | ✅ | PRD F4 (M1); voice capture is new |
-| Approval before families see observations | ◐ photo approval only | ✅ "on your school's terms" | ✅ "Approval flow for activities and observations" | PRD F4.2 |
+| Progress statuses | ✅ Presented, Practicing, Mastered, optional Planned and Needs re-presentation; schools rename them (e.g. Working) | ✅ **Presented, Working, Mastered** | ✅ **planned, introduced, practiced, mastered** | PRD F1.4 + F3 (M1, built) |
+| Progress matrix (children × materials) | ✅ by area; tap a cell to record | ✅ "tap-and-drag progress matrix" | ✅ "Progress grid" | PRD F3.3 (M1, built) |
+| Observations from a phone | ◐ text, tags, linked lesson, several children at once; no photo or voice yet | ✅ quick note **or voice capture**, timestamped, attributed | ✅ | PRD F4 (M1); voice capture is new |
+| Approval before families see observations | ✅ private until a guide shares each one; photo approval as before | ✅ "on your school's terms" | ✅ "Approval flow for activities and observations" | PRD F4.2 (built) |
 | Follow-ups / next step per child | ❌ | ✅ "Action items" | ? | PRD F3.5 "Ready for next" |
 | Lesson planning | ❌ | ? | ✅ lesson plans; AI "Lesson generator" **(plan)** | PRD F5 |
 | Portfolios | ◐ Milestones page | ✅ | ? (records and reports) | PRD F6 (M2) |

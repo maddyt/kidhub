@@ -6,13 +6,20 @@ import { SchoolSwitcher } from '@/components/SchoolSwitcher.tsx';
 import { Avatar } from '@/components/ui.tsx';
 import { LogoIcon } from '@/components/icons.tsx';
 import { canViewProductDocs } from '@/lib/docs/access.ts';
+import { resolveSettings } from '@/lib/domain/montessori.ts';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireUser();
 
+  const montessori = !!ctx.school && resolveSettings(ctx.school.program_type, ctx.school.montessori).enabled;
   const staff: NavItem[] = !ctx.isStaff ? [] : [
     { href: '/dashboard', label: 'Today', icon: 'home' },
     { href: '/attendance', label: 'Attendance', icon: 'check' },
+    ...(montessori ? [
+      { href: '/lessons', label: 'Lessons', icon: 'grid' },
+      { href: '/observations', label: 'Observations', icon: 'eye' },
+      { href: '/curriculum', label: 'Curriculum', icon: 'book' },
+    ] as NavItem[] : []),
     { href: '/log', label: 'Care log', icon: 'notepad' },
     { href: '/children', label: 'Children', icon: 'child' },
     { href: '/packets', label: 'Packet Generator', icon: 'document' },
@@ -37,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(fullFamily ? [
       { href: '/family/messages', label: 'Messages', icon: 'chat' },
       { href: '/family/billing', label: 'Billing', icon: 'card' },
-      { href: '/family/milestones', label: 'Milestones', icon: 'sprout' },
+      { href: '/family/milestones', label: 'Learning & milestones', icon: 'sprout' },
       { href: '/family/packets', label: 'Packet Generator', icon: 'document' },
     ] as NavItem[] : []),
     { href: '/family/video', label: 'Live video', icon: 'video' },

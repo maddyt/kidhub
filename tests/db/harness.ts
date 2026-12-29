@@ -38,12 +38,23 @@ grant all on storage.objects to authenticated, service_role;
 `;
 
 export async function freshDb() {
+  return freshDbWith(null, async () => {});
+}
+
+/**
+ * Like freshDb, but stops before the first migration whose file name starts with `pauseBefore`,
+ * runs `seed` (e.g. data a later migration must convert), then applies the remaining migrations.
+ */
+export async function freshDbWith(pauseBefore: string | null, seed: (db: PGlite) => Promise<void>) {
   const db = new PGlite({ extensions: { pgcrypto } });
   await db.exec(SUPABASE_STUB);
   const dir = new URL('../../supabase/migrations/', import.meta.url);
+  let seeded = false;
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.sql')).sort()) {
+    if (!seeded && pauseBefore && f.startsWith(pauseBefore)) { await seed(db); seeded = true; }
     await db.exec(readFileSync(new URL(f, dir), 'utf8'));
   }
+  if (!seeded) await seed(db);
   await db.exec(GRANTS);
   return db;
 }

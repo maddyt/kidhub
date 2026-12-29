@@ -13,6 +13,8 @@ import { ChildFields } from '@/components/ChildFields.tsx';
 import { CopyField } from '@/components/CopyField.tsx';
 import { DailyReportView } from '@/components/DailyReportView.tsx';
 import { Icon } from '@/components/icons.tsx';
+import { ChildProgress } from '@/components/montessori/ChildProgress.tsx';
+import { resolveSettings } from '@/lib/domain/montessori.ts';
 import { updateChild, addPickup, removePickup, inviteGuardian, deleteInvite, setVideoApproval, removeGuardian } from '../actions.ts';
 
 export default async function ChildPage({ params }: { params: Promise<{ id: string }> }) {
@@ -36,6 +38,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
   ]);
   const name = `${child.first_name} ${child.last_name}`;
   const room = (rooms ?? []).find((r) => r.id === child.classroom_id);
+  const montessori = resolveSettings(ctx.school.program_type, ctx.school.montessori);
 
   return (
     <div className="space-y-5">
@@ -53,6 +56,8 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
           {child.medical_notes && <div className="text-sm">{child.medical_notes}</div>}
         </div>
       )}
+
+      {montessori.enabled && <ChildProgress supabase={supabase} child={child} orgId={ctx.school.org_id} m={montessori} />}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card">

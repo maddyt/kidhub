@@ -10,6 +10,10 @@ export type Role = 'owner' | 'director' | 'teacher';
 export interface School {
   id: string; org_id: string; name: string; timezone: string; address: string | null;
   opens_at: string; closes_at: string; require_photo_approval: boolean;
+  /** 'montessori' turns on lessons, curriculum and Montessori terms (0004_montessori.sql). */
+  program_type: string;
+  /** Per-school Montessori settings (jsonb); read through resolveSettings(). */
+  montessori: Record<string, unknown>;
 }
 export interface StaffSchool extends School { role: Role }
 
@@ -53,14 +57,20 @@ export const getContext = cache(async (): Promise<Ctx | null> => {
     supabase.from('profiles').select('full_name, email').eq('id', user.id).maybeSingle(),
     supabase.from('org_owners').select('org_id').eq('profile_id', user.id),
     supabase.from('school_staff').select('school_id, role').eq('profile_id', user.id),
-    supabase.from('schools').select('id, org_id, name, timezone, address, opens_at, closes_at, require_photo_approval').order('name'),
+    // '*' rather than a column list, so the app keeps working before 0004_montessori.sql adds its columns.
+    supabase.from('schools').select('*').order('name'),
     supabase.from('guardians').select('child_id, access').eq('profile_id', user.id),
   ]);
 
   const ownedOrgIds = (owners.data ?? []).map((o) => o.org_id as string);
   const staffRole = new Map((staff.data ?? []).map((s) => [s.school_id as string, s.role as Role]));
   const staffSchools: StaffSchool[] = [];
-  for (const s of (schools.data ?? []) as School[]) {
+  for (const r of (schools.data ?? []) as Record<string, any>[]) {
+    const s: School = {
+      id: r.id, org_id: r.org_id, name: r.name, timezone: r.timezone, address: r.address ?? null,
+      opens_at: r.opens_at, closes_at: r.closes_at, require_photo_approval: !!r.require_photo_approval,
+      program_type: r.program_type ?? 'general', montessori: r.montessori ?? {},
+    };
     const role: Role | undefined = ownedOrgIds.includes(s.org_id) ? 'owner' : staffRole.get(s.id);
     if (role) staffSchools.push({ ...s, role });
   }

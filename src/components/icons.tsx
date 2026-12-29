@@ -8,7 +8,8 @@ import type { SVGProps } from 'react';
 export type IconName =
   | 'home' | 'check' | 'notepad' | 'child' | 'document' | 'chat' | 'megaphone' | 'teacher'
   | 'card' | 'shield' | 'video' | 'sparkle' | 'scroll' | 'gear' | 'family' | 'lock' | 'sprout' | 'school'
-  | 'sleep' | 'wake' | 'meal' | 'bottle' | 'diaper' | 'potty' | 'camera' | 'bandage' | 'pill' | 'warning' | 'compass';
+  | 'sleep' | 'wake' | 'meal' | 'bottle' | 'diaper' | 'potty' | 'camera' | 'bandage' | 'pill' | 'warning' | 'compass'
+  | 'grid' | 'eye' | 'book';
 
 function Svg({ children, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -108,6 +109,16 @@ export function CompassIcon(props: SVGProps<SVGSVGElement>) {
   return <Svg {...props}><circle cx="10" cy="10" r="6.5" /><path d="m12.5 7.5-1.6 3.4-3.4 1.6 1.6-3.4z" /></Svg>;
 }
 
+export function GridIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><rect x="3" y="3" width="14" height="14" rx="2" /><path d="M3 8h14M3 12.5h14M8 3v14M12.5 3v14" /></Svg>;
+}
+export function EyeIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M2.5 10S5 5 10 5s7.5 5 7.5 5-2.5 5-7.5 5-7.5-5-7.5-5z" /><circle cx="10" cy="10" r="2.2" /></Svg>;
+}
+export function BookIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M10 5.5C8.5 4.3 6.3 4 3.5 4.2v10.5c2.8-.2 5 .1 6.5 1.3 1.5-1.2 3.7-1.5 6.5-1.3V4.2C13.7 4 11.5 4.3 10 5.5z" /><path d="M10 5.5V16" /></Svg>;
+}
+
 export const ICONS: Record<IconName, (props: SVGProps<SVGSVGElement>) => React.JSX.Element> = {
   home: HomeIcon, check: CheckIcon, notepad: NotepadIcon, child: ChildIcon, document: DocumentIcon,
   chat: ChatIcon, megaphone: MegaphoneIcon, teacher: TeacherIcon, card: CardIcon, shield: ShieldIcon,
@@ -115,6 +126,7 @@ export const ICONS: Record<IconName, (props: SVGProps<SVGSVGElement>) => React.J
   lock: LockIcon, sprout: SproutIcon, school: SchoolIcon, sleep: SleepIcon, wake: WakeIcon,
   meal: MealIcon, bottle: BottleIcon, diaper: DiaperIcon, potty: PottyIcon, camera: CameraIcon,
   bandage: BandageIcon, pill: PillIcon, warning: WarningIcon, compass: CompassIcon,
+  grid: GridIcon, eye: EyeIcon, book: BookIcon,
 };
 
 export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {

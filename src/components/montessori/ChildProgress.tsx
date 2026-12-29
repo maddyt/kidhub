@@ -1,0 +1,64 @@
+import Link from 'next/link';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { loadCurriculum, schoolLevels, type RecordRow } from '@/lib/montessori/data.ts';
+import { currentStatuses, statusKey, STATUS_TONE, isProgramLevel, type MontessoriSettings } from '@/lib/domain/montessori.ts';
+import { formatDate } from '@/lib/domain/time.ts';
+import { Badge, Empty } from '@/components/ui.tsx';
+
+/** A child's lessons by area (current status, newest first) and recent observations, for staff. */
+export async function ChildProgress({ supabase, child, orgId, m }: {
+  supabase: SupabaseClient; child: { id: string; school_id: string; classroom_id: string | null; first_name: string }; orgId: string; m: MontessoriSettings;
+}) {
+  const room = child.classroom_id ? (await supabase.from('classrooms').select('*').eq('id', child.classroom_id).maybeSingle()).data : null;
+  const level = isProgramLevel(room?.program_level) ? room.program_level : (await schoolLevels(supabase, child.school_id))[0];
+  const [cur, recs, links] = await Promise.all([
+    loadCurriculum(supabase, orgId, level, true),
+    supabase.from('lesson_records').select('id, child_id, lesson_id, status, recorded_on, created_at, note, batch_id, guide_id').eq('child_id', child.id),
+    supabase.from('observation_children').select('observation_id').eq('child_id', child.id),
+  ]);
+  if (cur.missing) return null;
+  const current = currentStatuses((recs.data ?? []) as RecordRow[]);
+  const obsIds = (links.data ?? []).map((l) => l.observation_id);
+  const { data: obs } = obsIds.length
+    ? await supabase.from('observations').select('id, observed_at, body, shared_with_family').in('id', obsIds).order('observed_at', { ascending: false }).limit(5)
+    : { data: [] as any[] };
+
+  return (
+    <section className="card" id="lessons">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="h2">Lessons</h2>
+        <div className="flex gap-2">
+          <Link href={`/lessons${child.classroom_id ? `?classroom=${child.classroom_id}` : ''}`} className="btn-secondary btn-sm">Record a lesson</Link>
+          <Link href={`/observations?${child.classroom_id ? `classroom=${child.classroom_id}&` : ''}child=${child.id}`} className="btn-secondary btn-sm">Observations</Link>
+        </div>
+      </div>
+      {current.size === 0 ? <Empty>No lessons recorded for {child.first_name} yet.</Empty> : (
+        <div className="grid gap-4 md:grid-cols-2">{cur.areas.map((a) => {
+          const rows = cur.lessons.filter((l) => l.area_id === a.id).map((l) => ({ l, r: current.get(statusKey(child.id, l.id)) })).filter((x) => x.r)
+            .sort((x, y) => (y.r!.recorded_on.localeCompare(x.r!.recorded_on)));
+          if (!rows.length) return null;
+          return (
+            <div key={a.id}>
+              <div className="label">{a.name}</div>
+              <ul className="space-y-1 text-sm">{rows.map(({ l, r }) => (
+                <li key={l.id} className="flex flex-wrap items-center gap-2">
+                  <span className="min-w-0 flex-1">{l.name}</span>
+                  <Badge tone={STATUS_TONE[r!.status]}>{m.labels[r!.status]}</Badge>
+                  <span className="muted w-24 text-right text-xs">{formatDate(r!.recorded_on).replace(/^\w+, /, '')}</span>
+                </li>
+              ))}</ul>
+            </div>
+          );
+        })}</div>
+      )}
+      {(obs ?? []).length > 0 && (
+        <div className="mt-4">
+          <div className="label">Recent observations</div>
+          <ul className="space-y-1 text-sm">{(obs ?? []).map((o: any) => (
+            <li key={o.id}><span className="muted text-xs">{String(o.observed_at).slice(0, 10)} · {o.shared_with_family ? 'shared' : 'private'}</span> {o.body}</li>
+          ))}</ul>
+        </div>
+      )}
+    </section>
+  );
+}

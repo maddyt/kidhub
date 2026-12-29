@@ -4,6 +4,7 @@ import { requireStaff } from '@/lib/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { uploadPhoto } from '@/lib/data/media.ts';
 import { dayIn, dayBounds } from '@/lib/domain/time.ts';
+import { isMissingSchema } from '@/lib/montessori/data.ts';
 import type { ActionResult } from '@/components/ActionForm.tsx';
 
 const TYPES = new Set(['nap_start', 'nap_end', 'meal', 'bottle', 'diaper', 'potty', 'photo', 'note', 'observation', 'incident', 'medication']);
@@ -40,12 +41,31 @@ export async function logActivity(_: ActionResult, form: FormData): Promise<Acti
   if (hasPhoto && file.size > 7 * 1024 * 1024) return { error: 'Photos must be under 7 MB.' };
   const needsApproval = hasPhoto && ctx.school.require_photo_approval && !ctx.isAdmin;
 
+  // Milestones are observations (0004_montessori.sql): the text is stored once, shared with each child's
+  // family as before. A photo goes through the usual photo path so director approval still applies.
+  let logType = type;
+  if (type === 'observation') {
+    const obs = await supabase.from('observations').insert({
+      school_id: ctx.school.id, author_id: ctx.userId, observed_at: occurred_at, body: note!,
+      tags: details.domain ? [String(details.domain)] : [], shared_with_family: true,
+    }).select('id').single();
+    if (!obs.error) {
+      const link = await supabase.from('observation_children').insert(childIds.map((child_id) => ({ observation_id: obs.data.id, child_id })));
+      if (link.error) { await supabase.from('observations').delete().eq('id', obs.data.id); return { error: link.error.message }; }
+      if (!hasPhoto) {
+        revalidatePath('/log'); revalidatePath('/observations'); revalidatePath('/family/milestones');
+        return { ok: true, message: `Milestone saved for ${childIds.length} child${childIds.length > 1 ? 'ren' : ''} and shared with ${childIds.length > 1 ? 'their families' : 'the family'}.` };
+      }
+      logType = 'photo';
+    } else if (!isMissingSchema(obs.error)) return { error: obs.error.message };
+  }
+
   const batch_id = crypto.randomUUID();
   const rows = [];
   for (const child_id of childIds) {
     // Stored per child so each family can only ever read their own child's copy.
     const photo_path = hasPhoto ? await uploadPhoto(supabase, ctx.school.id, child_id, file as File) : null;
-    rows.push({ child_id, school_id: ctx.school.id, type, occurred_at, details, note, photo_path,
+    rows.push({ child_id, school_id: ctx.school.id, type: logType, occurred_at, details, note, photo_path,
       approved: !needsApproval, batch_id, created_by: ctx.userId });
   }
   const { error } = await supabase.from('activities').insert(rows);

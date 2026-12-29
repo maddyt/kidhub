@@ -5,6 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { DEMO_ACCOUNTS } from './demo.ts';
 import { dayIn, dayBounds, addDays } from './domain/time.ts';
+import { installStarter } from './montessori/install.ts';
 
 const ORG = 'Bright Star Children’s Montessori (demo)';
 const SCHOOL_1 = 'Bright Star Children’s Montessori';
@@ -167,6 +168,8 @@ export async function seedDemo(db: SupabaseClient, password: string): Promise<{ 
   const photo2 = await upload(mira, 30, 'Building a tower');
   const photoPending = await upload(mira, 260, 'Art time (awaiting approval)');
 
+  // Montessori tables exist once 0004_montessori.sql has been run; until then the demo seeds as before.
+  const montessori = !(await db.from('curriculum_areas').select('id').limit(1)).error;
   const act = (child: { id: string; school_id: string }, type: string, min: number, details: object = {}, note: string | null = null, extra: object = {}) =>
     ({ child_id: child.id, school_id: child.school_id, type, occurred_at: agoToday(min), details, note, created_by: id.teacher, ...extra });
   const leo = kid('Leo', 'Martinez'), nora = kid('Nora', 'Kim'), eli = kid('Eli', 'Johnson');
@@ -189,7 +192,7 @@ export async function seedDemo(db: SupabaseClient, password: string): Promise<{ 
     act(mira, 'meal', 20, { meal_type: 'lunch', amount: 'some', food: 'pasta, peas' }),
     ...present.filter((k) => k.classroom_id === room(brightStar, 'Toddlers')).map((k, i) => act(k, 'diaper', 60 + i * 10, { kind: 'wet' })),
     // Rows differ in which optional fields they set; let the others take column defaults (e.g. approved = true).
-  ], { defaultToNull: false }), 'activities');
+  ].filter((a) => !(montessori && a.type === 'observation')), { defaultToNull: false }), 'activities');
 
   check(await db.from('messages').insert([
     { school_id: brightStar, child_id: aarav.id, sender_id: id.parent, body: 'Morning! Aarav was up a lot last night, so he may want an early nap.', created_at: agoToday(230) },
@@ -240,5 +243,118 @@ export async function seedDemo(db: SupabaseClient, password: string): Promise<{ 
   ]).select('id'), 'cameras');
   check(await db.from('video_windows').insert(cams.map((c) => ({ camera_id: c.id, days: [0, 1, 2, 3, 4, 5, 6], start_time: '00:00', end_time: '23:59:59' }))), 'windows');
 
+  if (montessori) {
+    await seedMontessori(db, {
+      orgId: org!.org_id, school: brightStar, today, now,
+      rooms: { infants: room(brightStar, 'Infants'), toddlers: room(brightStar, 'Toddlers'), primary: room(brightStar, 'Preschool') },
+      kids: kids.filter((k) => k.school_id === brightStar), guides: [id.teacher, id['maria.demo@example.com'], id.director],
+    });
+  }
+
   return { children: kids.length };
+}
+
+/** n school days (Mon–Fri) before `day`. */
+function weekdaysBack(day: string, n: number): string {
+  let d = day;
+  while (n > 0) { d = addDays(d, -1); const w = new Date(`${d}T12:00:00Z`).getUTCDay(); if (w !== 0 && w !== 6) n--; }
+  return d;
+}
+
+/**
+ * Bright Star as a Montessori school: classroom levels, the starter curriculum, about eight weeks of lesson
+ * records for Primary and Toddlers, and observations (some shared with families, some private).
+ * Kai's last new presentation is 16 school days back, so the dashboard shows the lesson-coverage reminder.
+ */
+async function seedMontessori(db: SupabaseClient, o: {
+  orgId: string; school: string; today: string; now: Date;
+  rooms: { infants: string; toddlers: string; primary: string };
+  kids: { id: string; first_name: string; last_name: string; classroom_id: string | null }[]; guides: string[];
+}) {
+  check(await db.from('schools').update({ program_type: 'montessori', montessori: { staff_title: 'Guide', coverage_days: 10, use_represent: true } }).eq('id', o.school), 'montessori school');
+  for (const [room, level] of [[o.rooms.infants, 'nido'], [o.rooms.toddlers, 'toddler'], [o.rooms.primary, 'primary']] as const) {
+    check(await db.from('classrooms').update({ program_level: level }).eq('id', room), 'classroom level');
+  }
+  for (const level of ['primary', 'toddler'] as const) {
+    const r = await installStarter(db, o.orgId, level);
+    if (r.error) throw new Error(`Seeding curriculum: ${r.error}`);
+  }
+  const { data: areas } = await db.from('curriculum_areas').select('id, name, program_level, sort').eq('org_id', o.orgId).order('sort');
+  const { data: lessons } = await db.from('lessons').select('id, area_id, name, sort').eq('org_id', o.orgId).order('sort');
+  const inArea = (level: string, area: string) => {
+    const a = (areas ?? []).find((x) => x.program_level === level && x.name === area)!;
+    return (lessons ?? []).filter((l) => l.area_id === a.id);
+  };
+  const lessonId = (level: string, area: string, name: string) => inArea(level, area).find((l) => l.name === name)!.id;
+
+  const rows: Record<string, unknown>[] = [];
+  const rec = (child: string, lesson: string, status: string, back: number, guide: string, note: string | null = null) => {
+    if (back < 0) return;
+    rows.push({ school_id: o.school, child_id: child, lesson_id: lesson, status, recorded_on: weekdaysBack(o.today, back), guide_id: guide, note,
+      created_at: new Date(`${weekdaysBack(o.today, back)}T17:00:00Z`).toISOString() });
+  };
+
+  // Primary: each child works through the first few lessons of every area, at their own pace.
+  const primary = o.kids.filter((k) => k.classroom_id === o.rooms.primary);
+  const PRIMARY_AREAS = ['Practical Life', 'Grace and Courtesy', 'Sensorial', 'Language', 'Mathematics', 'Cultural'];
+  primary.forEach((k, c) => {
+    const extra = k.first_name === 'Kai' ? 16 : 0;      // Kai: nothing new for 16 school days
+    const ahead = k.first_name === 'Mira' ? 3 : 0;       // Mira (the demo parent's child) has the richest history
+    PRIMARY_AREAS.forEach((area, a) => {
+      const ls = inArea('primary', area);
+      const depth = Math.min(ls.length, 2 + ((c * 3 + a * 5) % 3) + ahead);
+      const last = 1 + ((c + a) % 7) + extra;
+      for (let j = 0; j < depth; j++) {
+        const presented = last + (depth - 1 - j) * 6;
+        const guide = o.guides[(c + j) % 2];
+        rec(k.id, ls[j].id, 'presented', presented, guide);
+        if (j < depth - 1) {
+          rec(k.id, ls[j].id, 'practicing', presented - 2, guide);
+          if (presented - 8 > extra) rec(k.id, ls[j].id, 'mastered', presented - 8, guide);
+        }
+      }
+    });
+  });
+  const owen = primary.find((k) => k.first_name === 'Owen');
+  if (owen) {
+    const beads = lessonId('primary', 'Mathematics', 'Golden beads: introduction');
+    rec(owen.id, beads, 'presented', 9, o.guides[0]);
+    rec(owen.id, beads, 'represent', 3, o.guides[0], 'Lost interest after counting units; re-present with smaller quantities.');
+  }
+
+  // Toddlers: a couple of recent lessons each, so the whole room counts as using lesson records.
+  const toddlers = o.kids.filter((k) => k.classroom_id === o.rooms.toddlers);
+  toddlers.forEach((k, i) => {
+    const self = inArea('toddler', 'Care of Self'), env = inArea('toddler', 'Care of the Environment');
+    rec(k.id, self[i % self.length].id, 'presented', 2 + (i % 5), o.guides[1]);
+    rec(k.id, self[i % self.length].id, 'practicing', 1 + (i % 3), o.guides[1]);
+    rec(k.id, env[i % env.length].id, 'presented', 6 + (i % 4), o.guides[1]);
+  });
+  // Infants (Nido) don't use lesson records in the demo, so they never trigger the reminder.
+
+  for (let i = 0; i < rows.length; i += 500) check(await db.from('lesson_records').insert(rows.slice(i, i + 500)), 'lesson records');
+
+  // Observations: private by default; families see only the ones shared with them.
+  const kid = (first: string) => o.kids.find((k) => k.first_name === first)!;
+  const hoursAgo = (h: number) => new Date(o.now.getTime() - h * 3.6e6).toISOString();
+  const obs: { kids: string[]; body: string; tags: string[]; lesson?: string; shared: boolean; at: string; author: string }[] = [
+    { kids: ['Mira'], shared: true, at: hoursAgo(1), author: o.guides[0], tags: ['concentration', 'language'], lesson: lessonId('primary', 'Language', 'Moveable alphabet'),
+      body: 'Worked with the moveable alphabet for about 40 minutes, building “cat”, “sun” and “map”. She sounded out each word, then put the box back on the shelf without being asked.' },
+    { kids: ['Mira'], shared: true, at: hoursAgo(26), author: o.guides[0], tags: ['language'], body: 'Retold “The Very Hungry Caterpillar” in order to her friends during circle.' },
+    { kids: ['Mira', 'Lucy'], shared: true, at: hoursAgo(50), author: o.guides[1], tags: ['social', 'grace and courtesy'], lesson: lessonId('primary', 'Sensorial', 'Pink Tower'),
+      body: 'Built the Pink Tower together, taking turns choosing the next cube. When it toppled they rebuilt it calmly and laughed.' },
+    { kids: ['Owen'], shared: false, at: hoursAgo(28), author: o.guides[0], tags: ['concentration'], lesson: lessonId('primary', 'Mathematics', 'Golden beads: introduction'),
+      body: 'Chose the golden beads three times this week but wandered off after counting the units. Try a smaller quantity and invite a friend.' },
+    { kids: ['Kai'], shared: false, at: hoursAgo(4), author: o.guides[1], tags: ['choice of work'],
+      body: 'Spent most of the work cycle watching others at the sensorial shelf. Offer him a new presentation tomorrow morning.' },
+    { kids: ['Zoe'], shared: true, at: hoursAgo(5), author: o.guides[1], tags: ['independence', 'fine motor'],
+      body: 'Poured water from the small pitcher into her glass, noticed a spill and wiped it with the cloth, all by herself.' },
+    { kids: ['Aarav'], shared: true, at: hoursAgo(0.5), author: o.guides[0], tags: ['gross motor'], body: 'Rolled from tummy to back twice on his own!' },
+  ];
+  for (const x of obs) {
+    const row = check(await db.from('observations').insert({
+      school_id: o.school, author_id: x.author, observed_at: x.at, body: x.body, tags: x.tags, lesson_id: x.lesson ?? null, shared_with_family: x.shared,
+    }).select('id').single(), 'observation');
+    check(await db.from('observation_children').insert(x.kids.map((n) => ({ observation_id: row.id, child_id: kid(n).id }))), 'observation children');
+  }
 }

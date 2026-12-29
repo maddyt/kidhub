@@ -4,6 +4,8 @@ import { cookies } from 'next/headers';
 import { requireAdmin, SCHOOL_COOKIE } from '@/lib/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import type { ActionResult } from '@/components/ActionForm.tsx';
+import { STATUSES, isProgramLevel } from '@/lib/domain/montessori.ts';
+import { isMissingSchema, MIGRATION_NOTE } from '@/lib/montessori/data.ts';
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const int = (f: FormData, k: string) => { const n = parseInt(str(f, k), 10); return Number.isFinite(n) && n > 0 ? n : null; };
@@ -27,6 +29,8 @@ export async function saveClassroom(_: ActionResult, form: FormData): Promise<Ac
     school_id: ctx.school.id, name: str(form, 'name'), age_group: str(form, 'age_group') || 'preschool',
     ratio: int(form, 'ratio') ?? 10, capacity: int(form, 'capacity'),
     diaper_interval_min: int(form, 'diaper_interval_min'), bottle_interval_min: int(form, 'bottle_interval_min'),
+    // Only sent when the form shows it (Montessori schools), so classrooms still save before 0004 is run.
+    ...(form.has('program_level') ? { program_level: isProgramLevel(str(form, 'program_level')) ? str(form, 'program_level') : null } : {}),
   };
   if (!row.name) return { error: 'Name the classroom.' };
   const id = str(form, 'id');
@@ -54,4 +58,24 @@ export async function addSchool(_: ActionResult, form: FormData): Promise<Action
   (await cookies()).set(SCHOOL_COOKIE, data.id, { path: '/', httpOnly: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 365 });
   revalidatePath('/', 'layout');
   return { ok: true, message: 'School added and selected. Add its classrooms below.' };
+}
+
+/** Montessori mode and terminology for the current school (PRD F1). */
+export async function updateMontessori(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const ctx = await requireAdmin();
+  const supabase = await supabaseServer();
+  const labels: Record<string, string> = {};
+  for (const st of STATUSES) { const v = str(form, `label_${st}`); if (v) labels[st] = v.slice(0, 40); }
+  const days = parseInt(str(form, 'coverage_days'), 10);
+  const { error } = await supabase.from('schools').update({
+    program_type: form.get('enabled') === 'on' ? 'montessori' : 'general',
+    montessori: {
+      staff_title: str(form, 'staff_title').slice(0, 30) || 'Guide', labels,
+      use_planned: form.get('use_planned') === 'on', use_represent: form.get('use_represent') === 'on',
+      coverage_days: Number.isInteger(days) ? Math.min(60, Math.max(3, days)) : 10,
+    },
+  }).eq('id', ctx.school.id);
+  if (error) return { error: isMissingSchema(error) ? MIGRATION_NOTE : error.message };
+  revalidatePath('/', 'layout');
+  return { ok: true, message: form.get('enabled') === 'on' ? 'Saved. Lessons, Observations and Curriculum are in the menu.' : 'Saved.' };
 }

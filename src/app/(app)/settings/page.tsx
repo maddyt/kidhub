@@ -6,13 +6,14 @@ import { PageHeader, Field, Notice } from '@/components/ui.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { Icon } from '@/components/icons.tsx';
-import { updateSchool, saveClassroom, deleteClassroom, addSchool } from './actions.ts';
+import { updateSchool, saveClassroom, deleteClassroom, addSchool, updateMontessori } from './actions.ts';
+import { PROGRAM_LEVELS, STATUSES, DEFAULT_LABELS, resolveSettings } from '@/lib/domain/montessori.ts';
 
 export const metadata = { title: 'Settings' };
 
 const AGE_DEFAULTS = 'Typical licensing ratios: infants 1:4, toddlers 1:6, preschool 1:10, school-age 1:15. Check your state’s rules.';
 
-function ClassroomFields({ r }: { r?: any }) {
+function ClassroomFields({ r, montessori = false }: { r?: any; montessori?: boolean }) {
   return (
     <div className="grid gap-2 sm:grid-cols-6">
       {r && <input type="hidden" name="id" value={r.id} />}
@@ -27,6 +28,14 @@ function ClassroomFields({ r }: { r?: any }) {
       <div />
       <Field label="Diaper every (min)" className="sm:col-span-2"><input name="diaper_interval_min" type="number" min={15} placeholder="e.g. 120" defaultValue={r?.diaper_interval_min ?? ''} className="input" /></Field>
       <Field label="Bottle every (min)" className="sm:col-span-2"><input name="bottle_interval_min" type="number" min={15} placeholder="e.g. 180" defaultValue={r?.bottle_interval_min ?? ''} className="input" /></Field>
+      {montessori && (
+        <Field label="Montessori level" className="sm:col-span-2">
+          <select name="program_level" defaultValue={r?.program_level ?? ''} className="input">
+            <option value="">Not set</option>
+            {PROGRAM_LEVELS.map((l) => <option key={l.key} value={l.key}>{l.label}</option>)}
+          </select>
+        </Field>
+      )}
     </div>
   );
 }
@@ -41,6 +50,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     supabase.from('school_staff').select('profile_id', { count: 'exact', head: true }).eq('school_id', ctx.school.id),
   ]);
   const s = ctx.school;
+  const m = resolveSettings(s.program_type, s.montessori);
   const steps = [
     { done: (rooms ?? []).length > 0, text: 'Add your classrooms (below)', href: '#classrooms' },
     { done: (kids ?? 0) > 0, text: 'Add children', href: '/children' },
@@ -84,13 +94,37 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </ActionForm>
       </section>
 
+      <section className="card" id="montessori">
+        <h2 className="h2 mb-1">Montessori</h2>
+        <p className="muted mb-3">Turns on lessons and the progress matrix, observations and the curriculum library for this school, and uses your terms throughout. Progress is recorded per child and per lesson: there are no grades, scores or comparisons between children.</p>
+        <ActionForm action={updateMontessori} className="grid gap-3">
+          <label className="text-sm font-medium"><input type="checkbox" name="enabled" defaultChecked={m.enabled} /> This is a Montessori school</label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="What you call teachers"><input name="staff_title" defaultValue={m.staffTitle} className="input" placeholder="Guide" /></Field>
+            <Field label="Lesson-coverage reminder after (school days)"><input name="coverage_days" type="number" min={3} max={60} defaultValue={m.coverageDays} className="input" /></Field>
+          </div>
+          <div>
+            <div className="label">Progress labels</div>
+            <div className="grid gap-2 sm:grid-cols-5">{STATUSES.map((st) => (
+              <Field key={st} label={DEFAULT_LABELS[st]}><input name={`label_${st}`} defaultValue={m.labels[st]} className="input" /></Field>
+            ))}</div>
+          </div>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <label><input type="checkbox" name="use_planned" defaultChecked={m.usePlanned} /> Use “{m.labels.planned}” for lessons you intend to give</label>
+            <label><input type="checkbox" name="use_represent" defaultChecked={m.useRepresent} /> Use “{m.labels.represent}”</label>
+          </div>
+          <div><SubmitButton>Save Montessori settings</SubmitButton></div>
+        </ActionForm>
+        {m.enabled && <p className="muted mt-2 text-xs">Set each classroom’s Montessori level below so the right curriculum shows up. Manage lessons in <Link href="/curriculum" className="underline">Curriculum</Link>.</p>}
+      </section>
+
       <section className="card" id="classrooms">
         <h2 className="h2 mb-1">Classrooms</h2>
         <p className="muted mb-3">{AGE_DEFAULTS} Diaper/bottle intervals drive the care timers; leave blank for older children.</p>
         <div className="space-y-4">
           {(rooms ?? []).map((r) => (
             <div key={r.id} className="rounded-lg border border-rule p-3">
-              <ActionForm action={saveClassroom}><ClassroomFields r={r} />
+              <ActionForm action={saveClassroom}><ClassroomFields r={r} montessori={m.enabled} />
                 <div className="mt-2 flex gap-2"><SubmitButton className="btn-secondary btn-sm">Save</SubmitButton></div>
               </ActionForm>
               <form action={deleteClassroom} className="mt-1"><input type="hidden" name="id" value={r.id} /><button className="text-xs text-muted hover:text-danger">Delete classroom</button></form>
@@ -98,7 +132,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           ))}
           <div className="rounded-lg border border-dashed border-rule p-3">
             <div className="label">New classroom</div>
-            <ActionForm action={saveClassroom} resetOnSuccess><ClassroomFields /><div className="mt-2"><SubmitButton>Add classroom</SubmitButton></div></ActionForm>
+            <ActionForm action={saveClassroom} resetOnSuccess><ClassroomFields montessori={m.enabled} /><div className="mt-2"><SubmitButton>Add classroom</SubmitButton></div></ActionForm>
           </div>
         </div>
       </section>

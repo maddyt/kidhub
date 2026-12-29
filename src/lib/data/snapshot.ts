@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Snapshot } from '../domain/alerts.ts';
 import { dayIn, dayBounds, addDays } from '../domain/time.ts';
 import type { School } from '../context.ts';
+import { resolveSettings } from '../domain/montessori.ts';
 
 /** Load everything the alert rules need for `schools`, as the current user (RLS applies). */
 export async function loadSnapshot(supabase: SupabaseClient, schools: School[], now = new Date()): Promise<Snapshot> {
@@ -29,6 +30,8 @@ export async function loadSnapshot(supabase: SupabaseClient, schools: School[], 
       .eq('video_approved', false).in('child.school_id', ids),
   ]);
 
+  const lessons = await loadLessonCoverage(supabase, schools, now);
+
   const photoCounts = new Map<string, number>();
   for (const p of photos.data ?? []) photoCounts.set(p.school_id, (photoCounts.get(p.school_id) ?? 0) + 1);
   const one = <T,>(x: T | T[] | null | undefined): T | undefined => (Array.isArray(x) ? x[0] : x ?? undefined);
@@ -49,5 +52,29 @@ export async function loadSnapshot(supabase: SupabaseClient, schools: School[], 
     pendingVideoApprovals: (guardians.data ?? []).map((g: any) => ({
       school_id: one<any>(g.child)?.school_id, child_id: g.child_id, guardian_name: one<any>(g.profile)?.full_name || 'A family member',
     })),
+    ...(lessons ? { lessons } : {}),
+  };
+}
+
+/** Days of lesson history the coverage check looks back over, and how recent a record must be to count as "in use". */
+const LOOKBACK_DAYS = 90, IN_USE_DAYS = 14;
+
+/** Presentation dates for Montessori schools. Undefined when there are none, or before 0004_montessori.sql is run. */
+async function loadLessonCoverage(supabase: SupabaseClient, schools: School[], now: Date): Promise<Snapshot['lessons']> {
+  const m = schools.map((s) => ({ s, cfg: resolveSettings(s.program_type, s.montessori) })).filter((x) => x.cfg.enabled);
+  if (!m.length) return undefined;
+  const since = addDays(dayIn('UTC', now), -LOOKBACK_DAYS), recent = addDays(dayIn('UTC', now), -IN_USE_DAYS);
+  const { data, error } = await supabase.from('lesson_records').select('child_id, school_id, status, recorded_on')
+    .in('school_id', m.map((x) => x.s.id)).gte('recorded_on', since).limit(20000);
+  if (error) return undefined;
+  const last = new Map<string, string>(), inUse = new Set<string>(), recentKids = new Set<string>();
+  for (const r of data ?? []) {
+    if (r.recorded_on >= recent) { inUse.add(r.school_id); recentKids.add(r.child_id); }
+    if ((r.status === 'presented' || r.status === 'represent') && (last.get(r.child_id) ?? '') < r.recorded_on) last.set(r.child_id, r.recorded_on);
+  }
+  return {
+    schools: m.map((x) => ({ id: x.s.id, coverageDays: x.cfg.coverageDays, inUse: inUse.has(x.s.id) })),
+    lastPresented: [...last].map(([child_id, day]) => ({ child_id, day })),
+    recentlyRecorded: [...recentKids],
   };
 }

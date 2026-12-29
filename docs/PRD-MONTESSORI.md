@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft for review with the owner of Bright Star Children's Montessori |
+| **Status** | Draft for review with the owner of Bright Star Children's Montessori. **M1 core built**: see [§6.1](#61-build-status) |
 | **Owner** | Product (KidHub) |
 | **Reviewers** | Head of school / owner, lead guides, one assistant guide, two families |
 | **Related** | [COMMERCIALIZATION.md](COMMERCIALIZATION.md) (roadmap), [MIGRATION.md](MIGRATION.md) (switching), [PACKET-GENERATOR.md](PACKET-GENERATOR.md) (F16, built), [README](../README.md) |
@@ -148,6 +148,31 @@ Summary of the capabilities that decide a Montessori evaluation. ✅ offered · 
 | **M2: Reporting and families** | F5 Lesson planning · F6 Portfolio · F7 Progress reports (with AI draft) · F8 Conferences · F9 Family journal · F10 School calendar | Replaces paper reports and conferences; families feel the difference |
 | **M3: Operations parity** | F11 Forms and e-signature · F12 Family check-in · F13 Video clips · F14 Infant/toddler specifics · F15 Import from other systems · F16 Printable templates and exports · F18 Admissions · F19 Translation | Completes msphere and Illumine parity on operations |
 | **Parallel (roadmap)** | Native apps, online payments | Already in COMMERCIALIZATION.md |
+
+### 6.1 Build status
+
+**M1 core is built** (December 29, 2026; database update [`0004_montessori.sql`](../supabase/migrations/0004_montessori.sql)) and is in the demo at Bright Star. What's done and what's left of M1:
+
+| Requirement | Status |
+|---|---|
+| F1.1 Montessori mode per school · F1.4 progress labels (rename any; optional *Planned* and *Needs re-presentation*) | ✅ Built |
+| F1.2 Terminology | ◐ What the school calls its teachers is a setting. Lead/Assistant Guide roles and classroom community names are not built |
+| F1.3 Classroom program level | ◐ Level per classroom (Nido to Upper Elementary). Age range not built |
+| F2.1, F2.2, F2.4 Curriculum hierarchy, default areas, starter library (Primary and Toddler, family descriptions written for KidHub) | ✅ Built |
+| F2.3 Lesson fields | ◐ Name, group (sub-area), order, family description, guide notes. Prerequisites, age range and "try at home" not built |
+| F2.5 Edit the library | ◐ Add, rename, reorder and hide lessons (history kept); add areas. Renaming or hiding areas not built |
+| F2.6 Organization-level library | ✅ Built (shared by all schools of the organization) |
+| F3.1, F3.2 Record lessons for one or many children; latest status wins, full history kept | ✅ Built |
+| F3.3 Classroom matrix | ✅ Built: by area, tap a cell to record for that child and lesson (suggests the next step) |
+| F3.4 Child view | ◐ Status per lesson by area and recent observations on the child's page. Timeline and photos not built |
+| F3.6 Quick capture on a phone | ◐ The record form works on a phone. A dedicated one-handed screen is not built |
+| F3.8 Records follow the child across classrooms | ✅ Built (records belong to the child; the curriculum is organization-wide) |
+| F3.9 No scores or rankings for families · F3.10 Editable group entries (correct, remove one child, delete) | ✅ Built |
+| F4.1 Observations | ◐ Several children, narrative, tags, linked lesson. Photo or video on an observation not built (F4.8) |
+| F4.2 Private by default, shared per observation · F4.5 Milestone entries moved into observations | ✅ Built. Families never see which other children an observation mentions |
+| F17.1, F17.2 Lesson coverage | ◐ Dashboard reminder per school for children with no new presentation in N school days (default 10), for heads and guides, never families; only for classrooms that use lesson records. "Areas with few presentations this month" not built |
+
+Tested by database tests (row-level security for curriculum, lesson records, observations and their photos; the milestone move) and a browser walkthrough as director, guide and parent before and after the database update.
 
 **Out of scope for now:** Elementary-specific features beyond the curriculum library (e.g. student-facing work journals), accreditation reporting for AMI/AMS, standards-alignment certification, assessments and scoring. *(Admissions moved into scope as F18 after the competitive review: both msphere and Illumine include it.)*
 

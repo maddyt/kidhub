@@ -21,8 +21,8 @@ export default async function Dashboard() {
     supabase.from('announcements').select('id, title, kind, created_at').eq('school_id', ctx.school.id).order('created_at', { ascending: false }).limit(3),
   ]);
   let alerts = buildAlerts(snap);
-  // Teachers see safety and care alerts for their school, not billing or compliance.
-  if (!ctx.isAdmin) alerts = alerts.filter((a) => a.category === 'safety' || a.category === 'care');
+  // Teachers see safety, care and learning alerts for their school, not billing or compliance.
+  if (!ctx.isAdmin) alerts = alerts.filter((a) => a.category === 'safety' || a.category === 'care' || a.category === 'learning');
   const schoolName = (id: string) => ctx.schools.find((s) => s.id === id)?.name ?? '';
 
   const present = t.children.filter((c) => isPresent(t.attendanceByChild.get(c.id)));

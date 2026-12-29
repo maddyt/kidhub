@@ -5,9 +5,10 @@ import { careTimers } from './care.ts';
 import { ratioStatus } from './ratios.ts';
 import { dayIn, timeIn, addDays } from './time.ts';
 import { money } from './billing.ts';
+import { coverageGaps } from './montessori.ts';
 
 export type Severity = 'critical' | 'warning' | 'info';
-export type Category = 'safety' | 'care' | 'billing' | 'compliance' | 'family';
+export type Category = 'safety' | 'care' | 'learning' | 'billing' | 'compliance' | 'family';
 
 export interface Alert {
   id: string; severity: Severity; category: Category; school_id: string;
@@ -26,6 +27,14 @@ export interface Snapshot {
   certifications: { id: string; school_id: string; staff_name: string; name: string; expires_on: string | null }[];
   pendingPhotos: { school_id: string; count: number }[];
   pendingVideoApprovals: { school_id: string; child_id: string; guardian_name: string }[];
+  /** Montessori schools only (0004_montessori.sql); absent before that migration or with no Montessori school. */
+  lessons?: {
+    schools: { id: string; coverageDays: number; inUse: boolean }[];
+    /** Most recent presentation (presented or re-presented) per child, within the lookback window. */
+    lastPresented: { child_id: string; day: string }[];
+    /** Children with any lesson record recently: their classrooms count as using lesson records. */
+    recentlyRecorded: string[];
+  };
 }
 
 const SEVERITY_ORDER: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };
@@ -128,6 +137,34 @@ export function buildAlerts(s: Snapshot): Alert[] {
     id: `video:${v.child_id}:${v.guardian_name}`, severity: 'info', category: 'family', school_id: v.school_id,
     title: `${v.guardian_name} is waiting for video access`, detail: `Family member of ${name(v.child_id)}.`, href: '/approvals',
   });
+
+  // Learning (Montessori): children without a new presentation for a while, one reminder per school.
+  // A prompt to check in on the child's work plan, never a judgement about the child.
+  if (s.lessons) {
+    // Only classrooms that use lesson records (an infant room at a Montessori school may not).
+    const recent = new Set(s.lessons.recentlyRecorded);
+    const activeRooms = new Set(s.children.filter((c) => recent.has(c.id)).map((c) => c.classroom_id ?? `school:${c.school_id}`));
+    const gaps = coverageGaps({
+      children: s.children.filter((c) => activeRooms.has(c.classroom_id ?? `school:${c.school_id}`)),
+      lastPresented: new Map(s.lessons.lastPresented.map((x) => [x.child_id, x.day])),
+      schools: new Map(s.lessons.schools.flatMap((m) => {
+        const sc = school.get(m.id);
+        return sc ? [[m.id, { today: dayIn(sc.timezone, s.now), coverageDays: m.coverageDays, inUse: m.inUse }] as const] : [];
+      })),
+    });
+    for (const m of s.lessons.schools) {
+      const here = gaps.filter((g) => g.school_id === m.id);
+      if (!here.length) continue;
+      const short = (id: string) => { const c = child.get(id); return c ? `${c.first_name} ${c.last_name.slice(0, 1)}.` : 'A child'; };
+      const listed = here.slice(0, 6).map((g) => `${short(g.child_id)} (${g.schoolDays === null ? 'none recorded' : `${g.schoolDays} days`})`);
+      alerts.push({
+        id: `lessons:${m.id}`, severity: 'info', category: 'learning', school_id: m.id,
+        title: here.length === 1 ? `${short(here[0].child_id)} hasn’t had a new lesson in a while` : `${here.length} children haven’t had a new lesson in a while`,
+        detail: `No new presentation in ${m.coverageDays}+ school days: ${listed.join(', ')}${here.length > 6 ? ` and ${here.length - 6} more` : ''}.`,
+        href: '/lessons',
+      });
+    }
+  }
 
   return alerts.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.title.localeCompare(b.title));
 }
