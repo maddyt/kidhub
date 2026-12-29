@@ -26,7 +26,7 @@
 ## 1. The short version
 
 - **Both competitors are "one Montessori platform for the whole school":** record keeping (the Presented/Working/Mastered progress matrix and observations), daily care, family app, admissions, tuition billing with online payments, forms, and native iOS/Android apps. Illumine markets it as "Replace 5 Tools with 1. Purpose-Built for Montessori."
-- **KidHub matches them on daily operations**: attendance with approved-pickup checks, care logs, daily reports, messaging, billing records, staff, multi-school dashboards, security. **Its Montessori record keeping is new** (December 29, 2026): a curriculum library with a starter list and prerequisites, lesson records with a progress matrix and a one-tap phone screen, and observations with photos that are private unless shared ([PRD §6.1](PRD-MONTESSORI.md#61-build-status)). It still has no lesson planning, portfolios, or progress and conference reports (PRD milestone M2), and that's the gap that decides a Montessori sale.
+- **KidHub matches them on daily operations**: attendance with approved-pickup checks, care logs, daily reports, messaging, billing records, staff, multi-school dashboards, security. **Its Montessori record keeping is new** (December 29, 2026): a curriculum library with a starter list and prerequisites, lesson records with a progress matrix and a one-tap phone screen, and observations with photos that are private unless shared ([PRD §6.1](PRD-MONTESSORI.md#61-build-status)). **Reporting and families followed the same day** (PRD milestone M2): weekly lesson plans, portfolios with PDF export, progress reports with an AI first draft and head-of-school approval, conferences with prep packets, a family home journal and a school calendar. KidHub now covers the Montessori record-keeping core the others sell; licensed curriculum content, native apps and online payments remain the gaps.
 - **Things I previously described as KidHub advantages are not unique.** Illumine lists **live video access** for parents and **multi-site dashboards**, and msphere supports **multiple campuses**. KidHub's real differences are narrower:
   - **Privacy controls enforced in the database:** per-room camera viewing windows, video approval per family member, expiring video links, two-step verification, and an audit log.
   - **Explainable safety alerts:** ratios, overdue care, missed check-outs, expired certifications.
@@ -89,9 +89,9 @@ Live video doesn't appear on any of these three pages, which keeps KidHub's priv
 | Observations from a phone | ◐ text, tags, linked lesson, a camera photo, several children at once; one-tap lesson recording on a phone; no voice yet | ✅ quick note **or voice capture**, timestamped, attributed | ✅ | PRD F4 (M1); voice capture is new |
 | Approval before families see observations | ✅ private until a guide shares each one; photo approval as before | ✅ "on your school's terms" | ✅ "Approval flow for activities and observations" | PRD F4.2 (built) |
 | Follow-ups / next step per child | ◐ "Ready for next" from prerequisites; no action items | ✅ "Action items" | ? | PRD F3.5 "Ready for next" |
-| Lesson planning | ❌ | ? | ✅ lesson plans; AI "Lesson generator" **(plan)** | PRD F5 |
-| Portfolios | ◐ Milestones page | ✅ | ? (records and reports) | PRD F6 (M2) |
-| Conference / progress reports | ❌ | ✅ AI-drafted conference talking points (Bloom) | ✅ "Conference reports that fill themselves from records" | PRD F7, F8 (M2) |
+| Lesson planning | ✅ weekly plans per child from "ready for next"; shown first in quick record | ? | ✅ lesson plans; AI "Lesson generator" **(plan)** | PRD F5 (M2, built) |
+| Portfolios | ✅ lessons, shared observations and published reports; PDF for any date range | ✅ | ? (records and reports) | PRD F6 (M2, built) |
+| Conference / progress reports | ✅ templates, reports assembled from records, AI first draft, head-of-school approval, PDF; conference booking and prep packets | ✅ AI-drafted conference talking points (Bloom) | ✅ "Conference reports that fill themselves from records" | PRD F7, F8 (M2, built) |
 | Circle Time | ❌ | ✅ | ? | **New** (small) |
 | Classroom materials library / printables | ✅ **Packet Generator** (AI packet from a curiosity question, PDF) | ✅ licensed MTP worksheets and presentation guides | ? | Shipped; licensed library is new |
 | Assessments | ❌ | ? | ✅ "Experience Assessments" **(add-on)** | Out of scope (no grading) |
@@ -118,7 +118,7 @@ Live video doesn't appear on any of these three pages, which keeps KidHub's priv
 | Two-way messaging | ✅ realtime per-child thread | ✅ | ✅ |
 | Message translation | ❌ | ? | ✅ **15–20+ languages** |
 | Newsletters | ◐ announcements | ? | ✅ newsletters and campaigns |
-| School calendar | ❌ | ✅ | ? |
+| School calendar | ✅ per classroom, with a private phone-calendar link per family | ✅ | ? |
 | Forms and consents | ❌ | ✅ | ✅ enrollment packets with e-signature |
 | Online tuition payments, autopay | ❌ (payments recorded manually) | ✅ **Stripe**, autopay | ✅ autopay, **automatic late fees** |
 | Live classroom video | ✅ per-room, per-time windows, family approval, expiring links, view log | ❌ not mentioned | ✅ "Live Video Access" (controls not described) |
@@ -201,7 +201,7 @@ These both competitors have; without them KidHub loses a Montessori evaluation r
 | # | Gap | Where it's planned | Change made to the plan |
 |---|---|---|---|
 | 1 | Curriculum library + progress matrix + observations | PRD F2–F4 (M1) | Add optional **"Planned"** status before Presented (Illumine uses it; it links to lesson planning) |
-| 2 | Conference / progress reports from records | PRD F7–F8 (M2) | — |
+| 2 | Conference / progress reports from records | PRD F7–F8 (M2) | **Built** December 29, 2026 |
 | 3 | Online payments and autopay | COMMERCIALIZATION §6.2 | Note **automatic late fees** and **subsidy/financial-aid** support as requirements |
 | 4 | Native iOS/Android apps | COMMERCIALIZATION §6.1 | — |
 | 5 | Forms and e-signature | PRD F11 | Add **health forms and immunizations with expiry alerts** |
@@ -217,7 +217,7 @@ These both competitors have; without them KidHub loses a Montessori evaluation r
 | AI drafts for families and weekly leadership summaries | PRD F7.3 plus new F17.5 (weekly summary for heads of school) |
 | Message translation for families | New PRD F19 |
 | Per-school terminology | PRD F1 (already planned) |
-| School calendar | PRD F10 (already planned) |
+| School calendar | PRD F10 (built in M2) |
 | Circle Time and volunteer coordination | Noted as P2 under PRD F5 |
 
 ### 5.3 Curriculum content: a strategic decision

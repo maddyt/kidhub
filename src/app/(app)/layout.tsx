@@ -18,6 +18,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(montessori ? [
       { href: '/lessons', label: 'Lessons', icon: 'grid' },
       { href: '/observations', label: 'Observations', icon: 'eye' },
+      { href: '/plans', label: 'Weekly plans', icon: 'plan' },
+      { href: '/reports', label: 'Progress reports', icon: 'report' },
       { href: '/curriculum', label: 'Curriculum', icon: 'book' },
     ] as NavItem[] : []),
     { href: '/log', label: 'Care log', icon: 'notepad' },
@@ -25,6 +27,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: '/packets', label: 'Packet Generator', icon: 'document' },
     { href: '/messages', label: 'Messages', icon: 'chat' },
     { href: '/announcements', label: 'Announcements', icon: 'megaphone' },
+    { href: '/calendar', label: 'Calendar', icon: 'calendar' },
+    { href: '/conferences', label: 'Conferences', icon: 'people' },
     { href: '/staff', label: 'Staff', icon: 'teacher' },
     ...(ctx.isAdmin ? [
       { href: '/billing', label: 'Billing', icon: 'card' },
@@ -44,7 +48,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(fullFamily ? [
       { href: '/family/messages', label: 'Messages', icon: 'chat' },
       { href: '/family/billing', label: 'Billing', icon: 'card' },
-      { href: '/family/milestones', label: 'Learning & milestones', icon: 'sprout' },
+      { href: '/family/milestones', label: 'Portfolio & reports', icon: 'sprout' },
+      { href: '/family/journal', label: 'Home journal', icon: 'journal' },
+      { href: '/family/calendar', label: 'Calendar', icon: 'calendar' },
+      { href: '/family/conferences', label: 'Conferences', icon: 'people' },
       { href: '/family/packets', label: 'Packet Generator', icon: 'document' },
     ] as NavItem[] : []),
     { href: '/family/video', label: 'Live video', icon: 'video' },

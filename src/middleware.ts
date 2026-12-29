@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-const PUBLIC = ['/login', '/signup', '/join', '/api/cron', '/demo', '/forgot', '/auth'];
+const PUBLIC = ['/login', '/signup', '/join', '/api/cron', '/demo', '/forgot', '/auth', '/api/calendar-feed'];
 
 /**
  * Content-Security-Policy with a per-request nonce: only scripts Next.js renders with that nonce (and the

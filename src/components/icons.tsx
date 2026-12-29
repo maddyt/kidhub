@@ -9,7 +9,7 @@ export type IconName =
   | 'home' | 'check' | 'notepad' | 'child' | 'document' | 'chat' | 'megaphone' | 'teacher'
   | 'card' | 'shield' | 'video' | 'sparkle' | 'scroll' | 'gear' | 'family' | 'lock' | 'sprout' | 'school'
   | 'sleep' | 'wake' | 'meal' | 'bottle' | 'diaper' | 'potty' | 'camera' | 'bandage' | 'pill' | 'warning' | 'compass'
-  | 'grid' | 'eye' | 'book';
+  | 'grid' | 'eye' | 'book' | 'report' | 'plan' | 'calendar' | 'people' | 'journal';
 
 function Svg({ children, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -119,6 +119,22 @@ export function BookIcon(props: SVGProps<SVGSVGElement>) {
   return <Svg {...props}><path d="M10 5.5C8.5 4.3 6.3 4 3.5 4.2v10.5c2.8-.2 5 .1 6.5 1.3 1.5-1.2 3.7-1.5 6.5-1.3V4.2C13.7 4 11.5 4.3 10 5.5z" /><path d="M10 5.5V16" /></Svg>;
 }
 
+export function ReportIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M5 2.8h7l3 3v11.4H5z" /><path d="M12 2.8v3h3" /><path d="M7.5 9.5h5M7.5 12h5M7.5 14.5h3" /></Svg>;
+}
+export function PlanIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><rect x="3" y="4" width="14" height="13" rx="1.5" /><path d="M3 8h14M7 2.5v3M13 2.5v3" /><path d="M6.5 11.5l1.5 1.5 3-3" /></Svg>;
+}
+export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><rect x="3" y="4" width="14" height="13" rx="1.5" /><path d="M3 8h14M7 2.5v3M13 2.5v3" /><path d="M6.5 11h1M9.5 11h1M12.5 11h1M6.5 14h1M9.5 14h1" /></Svg>;
+}
+export function PeopleIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><circle cx="7" cy="7" r="2.5" /><circle cx="13.5" cy="7.5" r="2" /><path d="M2.5 16c.5-2.7 2.3-4.2 4.5-4.2s4 1.5 4.5 4.2" /><path d="M11.5 12.2c.6-.3 1.3-.4 2-.4 1.9 0 3.3 1.3 3.8 3.7" /></Svg>;
+}
+export function JournalIcon(props: SVGProps<SVGSVGElement>) {
+  return <Svg {...props}><path d="M5 2.8h10v14.4H5z" /><path d="M7.5 2.8v14.4" /><path d="M10 6.5h3M10 9h3" /></Svg>;
+}
+
 export const ICONS: Record<IconName, (props: SVGProps<SVGSVGElement>) => React.JSX.Element> = {
   home: HomeIcon, check: CheckIcon, notepad: NotepadIcon, child: ChildIcon, document: DocumentIcon,
   chat: ChatIcon, megaphone: MegaphoneIcon, teacher: TeacherIcon, card: CardIcon, shield: ShieldIcon,
@@ -127,6 +143,7 @@ export const ICONS: Record<IconName, (props: SVGProps<SVGSVGElement>) => React.J
   meal: MealIcon, bottle: BottleIcon, diaper: DiaperIcon, potty: PottyIcon, camera: CameraIcon,
   bandage: BandageIcon, pill: PillIcon, warning: WarningIcon, compass: CompassIcon,
   grid: GridIcon, eye: EyeIcon, book: BookIcon,
+  report: ReportIcon, plan: PlanIcon, calendar: CalendarIcon, people: PeopleIcon, journal: JournalIcon,
 };
 
 export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGElement>) {

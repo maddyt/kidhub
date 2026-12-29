@@ -34,6 +34,16 @@ export function dayBounds(day: string, tz: string): { start: Date; end: Date } {
   return { start: localMidnight(y, m, d), end: localMidnight(y, m, d + 1) };
 }
 
+/** The UTC instant of a local wall-clock time (YYYY-MM-DD, HH:MM) in `tz`. */
+export function localToUtc(day: string, time: string, tz: string): Date {
+  const [y, m, d] = day.split('-').map(Number);
+  const [h, mi] = time.split(':').map(Number);
+  const guess = Date.UTC(y, m - 1, d, h, mi);
+  let t = guess - offsetMinutes(tz, new Date(guess)) * 60000;
+  t = guess - offsetMinutes(tz, new Date(t)) * 60000;
+  return new Date(t);
+}
+
 /** "HH:MM" local time in `tz`. */
 export function timeIn(tz: string, date: Date = new Date()): string {
   const { h, min } = parts(date, tz);
@@ -50,9 +60,21 @@ export function formatDate(day: string): string {
     .format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** "Mar 4, 2027, 3:05 PM" in the school's time zone. */
+export function formatDateTime(iso: string | Date, tz: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+}
+
 export function addDays(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** The Monday on or before a YYYY-MM-DD day (weeks for lesson plans start on Monday). */
+export function mondayOf(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return addDays(day, -((dow + 6) % 7));
 }
 
 export function minutesBetween(a: Date | string, b: Date | string): number {

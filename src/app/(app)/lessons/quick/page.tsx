@@ -3,7 +3,7 @@ import { requireMontessori } from '@/lib/montessori/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { loadCurriculum, schoolLevels, MIGRATION_NOTE, type RecordRow } from '@/lib/montessori/data.ts';
 import { loadRoom, kidLabel } from '@/lib/montessori/classroom.ts';
-import { dayIn } from '@/lib/domain/time.ts';
+import { dayIn, mondayOf } from '@/lib/domain/time.ts';
 import { currentStatuses, statusKey, readyForNext, activeStatuses, STATUS_TONE, type LessonStatus } from '@/lib/domain/montessori.ts';
 import { PageHeader, Notice, Empty, Badge, Field } from '@/components/ui.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
@@ -55,7 +55,13 @@ export default async function QuickRecordPage({ searchParams }: { searchParams: 
   const inProgress = cur.lessons.filter((l) => canAdvance(statusOf(l.id)) || current.get(statusKey(child.id, l.id))?.recorded_on === today)
     .sort((a, b) => (current.get(statusKey(child.id, b.id))!.recorded_on).localeCompare(current.get(statusKey(child.id, a.id))!.recorded_on));
   const lessonById = new Map(cur.lessons.map((l) => [l.id, l]));
-  const ready = readyForNext(cur.lessons, statusOf).map((id) => lessonById.get(id)!).slice(0, 6);
+  // This week's plan (0006). Before that update the table is missing and the section just doesn't show.
+  const week = mondayOf(today);
+  const { data: planRows } = await supabase.from('lesson_plans').select('lesson_id').eq('child_id', child.id).eq('week_start', week);
+  const planned = (planRows ?? []).map((p) => lessonById.get(p.lesson_id)).filter((l): l is NonNullable<typeof l> => !!l)
+    .filter((l) => { const r = current.get(statusKey(child.id, l.id)); return !(r && r.recorded_on >= week && r.status !== 'planned'); });
+  const plannedIds = new Set(planned.map((l) => l.id));
+  const ready = readyForNext(cur.lessons, statusOf).filter((id) => !plannedIds.has(id)).map((id) => lessonById.get(id)!).slice(0, 6);
   const tap = (lessonId: string, status: LessonStatus, label: React.ReactNode, sub?: string) => (
     <ActionForm key={lessonId} action={recordLesson} className="contents">
       <input type="hidden" name="lesson_id" value={lessonId} /><input type="hidden" name="status" value={status} />
@@ -73,7 +79,7 @@ export default async function QuickRecordPage({ searchParams }: { searchParams: 
 
       <section className="card space-y-2">
         <h2 className="h2">Working on</h2>
-        {inProgress.length === 0 ? <p className="muted text-sm">Nothing in progress yet.</p> : inProgress.map((l) => {
+        {inProgress.filter((l) => !plannedIds.has(l.id)).length === 0 ? <p className="muted text-sm">Nothing else in progress.</p> : inProgress.filter((l) => !plannedIds.has(l.id)).map((l) => {
           const s = statusOf(l.id)!;
           if (!canAdvance(s)) {
             return (
@@ -86,6 +92,14 @@ export default async function QuickRecordPage({ searchParams }: { searchParams: 
           return tap(l.id, next, <>{l.name} <Badge tone={STATUS_TONE[s]}>{ctx.m.labels[s]}</Badge></>, `→ ${ctx.m.labels[next]}`);
         })}
       </section>
+
+      {planned.length > 0 && (
+        <section className="card space-y-2">
+          <h2 className="h2">Planned this week</h2>
+          {planned.map((l) => { const s = statusOf(l.id); const next = s && NEXT[s] && allowed.includes(NEXT[s]!) ? NEXT[s]! : 'presented';
+            return tap(l.id, next, <>{l.name}{s && <> <Badge tone={STATUS_TONE[s]}>{ctx.m.labels[s]}</Badge></>}</>, `→ ${ctx.m.labels[next]}`); })}
+        </section>
+      )}
 
       {ready.length > 0 && (
         <section className="card space-y-2">

@@ -8,6 +8,7 @@ import { ratioStatus } from '@/lib/domain/ratios.ts';
 import { money } from '@/lib/domain/billing.ts';
 import { dayIn, formatDate } from '@/lib/domain/time.ts';
 import { PageHeader, Stat, AlertList, Badge, Empty } from '@/components/ui.tsx';
+import { FromHome } from '@/components/montessori/FromHome.tsx';
 
 export const metadata = { title: 'Today' };
 
@@ -103,6 +104,7 @@ export default async function Dashboard() {
           )}
         </section>
       </div>
+      <FromHome supabase={supabase} schoolId={ctx.school.id} tz={ctx.school.timezone} />
     </div>
   );
 }

@@ -4,7 +4,8 @@
 // (/demo/setup) and by `npm run seed:demo`. Safe to re-run: it replaces the previous demo.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { DEMO_ACCOUNTS } from './demo.ts';
-import { dayIn, dayBounds, addDays } from './domain/time.ts';
+import { dayIn, dayBounds, addDays, localToUtc, mondayOf } from './domain/time.ts';
+import { assembleSummary, defaultSections, defaultTerms, type ReportContent } from './domain/reports.ts';
 import { installStarter } from './montessori/install.ts';
 
 const ORG = 'Bright Star Children’s Montessori (demo)';
@@ -247,7 +248,7 @@ export async function seedDemo(db: SupabaseClient, password: string): Promise<{ 
     await seedMontessori(db, {
       orgId: org!.org_id, school: brightStar, today, now,
       rooms: { infants: room(brightStar, 'Infants'), toddlers: room(brightStar, 'Toddlers'), primary: room(brightStar, 'Preschool') },
-      kids: kids.filter((k) => k.school_id === brightStar), guides: [id.teacher, id['maria.demo@example.com'], id.director],
+      kids: kids.filter((k) => k.school_id === brightStar), guides: [id.teacher, id['maria.demo@example.com'], id.director], parent: id.parent,
     });
   }
 
@@ -269,7 +270,7 @@ function weekdaysBack(day: string, n: number): string {
 async function seedMontessori(db: SupabaseClient, o: {
   orgId: string; school: string; today: string; now: Date;
   rooms: { infants: string; toddlers: string; primary: string };
-  kids: { id: string; first_name: string; last_name: string; classroom_id: string | null }[]; guides: string[];
+  kids: { id: string; first_name: string; last_name: string; classroom_id: string | null }[]; guides: string[]; parent: string;
 }) {
   check(await db.from('schools').update({ program_type: 'montessori', montessori: { staff_title: 'Guide', coverage_days: 10, use_represent: true } }).eq('id', o.school), 'montessori school');
   for (const [room, level] of [[o.rooms.infants, 'nido'], [o.rooms.toddlers, 'toddler'], [o.rooms.primary, 'primary']] as const) {
@@ -369,5 +370,125 @@ async function seedMontessori(db: SupabaseClient, o: {
       media_path: x.photo ?? null, approved: !x.pending,
     }).select('id').single(), 'observation');
     check(await db.from('observation_children').insert(x.kids.map((n) => ({ observation_id: row.id, child_id: kid(n).id }))), 'observation children');
+  }
+
+  await seedReportsAndFamily(db, { ...o, records: rows as any[], lessons: lessons ?? [], areas: areas ?? [] });
+}
+
+/**
+ * Milestone 2 (0006_montessori_reports.sql): a report template, this term's progress reports at every stage,
+ * weekly plans, home journal entries, the school calendar and conferences. Skipped before 0006 is run.
+ */
+async function seedReportsAndFamily(db: SupabaseClient, o: {
+  orgId: string; school: string; today: string; now: Date; rooms: { infants: string; toddlers: string; primary: string };
+  kids: { id: string; first_name: string; last_name: string; classroom_id: string | null }[]; guides: string[]; parent: string;
+  records: { child_id: string; lesson_id: string; status: any; recorded_on: string; created_at: string }[];
+  lessons: { id: string; area_id: string; name: string; sort: number }[]; areas: { id: string; name: string; program_level: string; sort: number }[];
+}) {
+  const probe = await db.from('progress_reports').select('id').limit(1);
+  if (probe.error) return; // 0006 not run yet: the rest of the demo still works.
+  const [lead, assistant, head] = o.guides;
+  const kid = (first: string) => o.kids.find((k) => k.first_name === first);
+  const primaryAreas = o.areas.filter((a) => a.program_level === 'primary').sort((a, b) => a.sort - b.sort);
+  const areaName = new Map(o.areas.map((a) => [a.id, a.name]));
+  const lessonMap = new Map(o.lessons.map((l) => [l.id, { name: l.name, area: areaName.get(l.area_id) ?? '' }]));
+  const sections = defaultSections(primaryAreas.map((a) => a.name));
+  check(await db.from('report_templates').insert({ org_id: o.orgId, program_level: 'primary', name: 'Progress report', sections, family_note: true }), 'template');
+  const { data: tpl } = await db.from('report_templates').select('id').eq('org_id', o.orgId).eq('program_level', 'primary').single();
+
+  // This term's reports, at every stage of review.
+  const terms = defaultTerms(o.today);
+  const term = terms.find((t) => o.today >= t.start && o.today <= t.end) ?? terms[0];
+  const content = (childId: string, text: Record<string, string>, note: string): ReportContent => {
+    const sums = assembleSummary(o.records.filter((r) => r.child_id === childId), lessonMap, term.start, term.end);
+    return {
+      sections: sections.map((s) => ({ key: s.key, title: s.title, kind: s.kind, narrative: text[s.key] ?? text._default ?? '',
+        ...(s.kind === 'area' ? { summary: sums.get(s.area ?? s.title) ?? { presented: [], practicing: [], mastered: [] } } : {}) })),
+      family_note: note, photos: [],
+    };
+  };
+  const MIRA: Record<string, string> = {
+    'practical-life': 'Mira moves through the Practical Life shelf with real purpose. She carries trays with both hands, pours carefully, and wipes up any spill without being reminded. Her concentration during pouring work often lasts twenty minutes.',
+    'grace-and-courtesy': 'Mira greets friends at the door and has become a gentle helper for newer children, showing them where materials belong. She waits for her turn and asks, “May I watch?” before joining someone else’s work.',
+    'sensorial': 'Mira loves the Pink Tower and the Brown Stair and builds them with care, noticing when a cube or prism is out of order. She has started grading the Color Tablets by shade.',
+    'language': 'Language is where Mira shines this term. She traces the Sandpaper Letters, says their sounds, and has begun building short words with the Moveable Alphabet, such as “cat”, “sun” and “map”.',
+    'mathematics': 'Mira counts with the Number Rods and matches quantities to the Sandpaper Numerals. She is curious about the golden beads and often watches older friends at work with them.',
+    'cultural': 'Mira enjoys the globe and the puzzle maps and asks many questions about animals and where they live.',
+    'social-emotional': 'Mira is kind, confident and increasingly independent. She chooses her own work, follows it through, and returns materials to the shelf ready for the next person.',
+  };
+  const generic = (name: string): Record<string, string> => ({ _default: `${name} has been working steadily in this area and returns to favourite materials with growing concentration.` });
+  const reports: { first: string; status: string; text: Record<string, string>; note: string }[] = [
+    { first: 'Mira', status: 'published', text: MIRA, note: 'It has been a joy to watch Mira grow this term. She is building words with the Moveable Alphabet and is proud to read them back. At home, try a “sound hunt”: pick a sound like /m/ and look for things that begin with it around the house.' },
+    { first: 'Lucy', status: 'approved', text: generic('Lucy'), note: 'Lucy has settled beautifully into the classroom and works with care and focus.' },
+    { first: 'Owen', status: 'ready', text: generic('Owen'), note: 'Owen is full of curiosity and has found friends to work beside.' },
+    { first: 'Kai', status: 'draft', text: {}, note: '' },
+  ];
+  for (const r of reports) {
+    const k = kid(r.first);
+    if (!k) continue;
+    const row = check(await db.from('progress_reports').insert({
+      school_id: o.school, child_id: k.id, template_id: tpl?.id ?? null, title: term.title, period_start: term.start, period_end: term.end,
+      status: r.status, content: content(k.id, r.text, r.note), author_id: lead,
+      approved_by: r.status === 'approved' || r.status === 'published' ? head : null,
+      published_at: r.status === 'published' ? new Date(o.now.getTime() - 2 * 864e5).toISOString() : null,
+    }).select('id').single(), 'report');
+    if (r.first === 'Owen') check(await db.from('report_comments').insert({ report_id: row.id, author_id: lead, body: 'Ready for your review. I kept the Mathematics section short; happy to add more.' }), 'comment');
+    if (r.first === 'Lucy') check(await db.from('report_comments').insert({ report_id: row.id, author_id: head, body: 'Lovely report. Approved; I’ll publish it with the rest of the class on Friday.' }), 'comment');
+  }
+
+  // This week's plans: the next lesson in Language and Mathematics for a few children.
+  const week = mondayOf(o.today);
+  const plans: Record<string, unknown>[] = [];
+  for (const first of ['Mira', 'Owen', 'Kai', 'Lucy']) {
+    const k = kid(first);
+    if (!k) continue;
+    const done = new Set(o.records.filter((r) => r.child_id === k.id).map((r) => r.lesson_id));
+    for (const area of ['Language', 'Mathematics']) {
+      const a = primaryAreas.find((x) => x.name === area);
+      const next = o.lessons.filter((l) => l.area_id === a?.id && !done.has(l.id)).sort((x, y) => x.sort - y.sort)[0];
+      if (next) plans.push({ school_id: o.school, child_id: k.id, lesson_id: next.id, week_start: week, guide_id: lead });
+    }
+  }
+  if (plans.length) check(await db.from('lesson_plans').insert(plans), 'plans');
+
+  // Home journal, from the demo parent.
+  const hoursAgo = (h: number) => new Date(o.now.getTime() - h * 3.6e6).toISOString();
+  const home = [
+    { first: 'Mira', at: hoursAgo(14), body: 'Mira set the table for dinner all by herself and poured water for everyone. She was so proud!' },
+    { first: 'Mira', at: hoursAgo(60), body: 'She found the letter “m” on the cereal box and said “mmm, like Mira”.' },
+    { first: 'Aarav', at: hoursAgo(20), body: 'Aarav slept poorly last night (new tooth coming in). He may want an early nap today.' },
+  ];
+  for (const h of home) { const k = kid(h.first); if (k) check(await db.from('home_notes').insert({ school_id: o.school, child_id: k.id, author_id: o.parent, body: h.body, created_at: h.at }), 'home note'); }
+
+  // The school calendar.
+  const d = (n: number) => addDays(o.today, n);
+  check(await db.from('calendar_events').insert([
+    { school_id: o.school, kind: 'event', title: 'Primary walk to the library', classroom_id: o.rooms.primary, starts_on: d(5), ends_on: d(5), start_time: '09:30', end_time: '11:00', notes: 'Please send comfortable shoes.', created_by: head },
+    { school_id: o.school, kind: 'conference', title: 'Family conference week', starts_on: d(7), ends_on: d(11), notes: 'Book a time with your child’s guide under Conferences.', created_by: head },
+    { school_id: o.school, kind: 'closure', title: 'Staff training day (school closed)', starts_on: d(12), ends_on: d(12), created_by: head },
+    { school_id: o.school, kind: 'event', title: 'Family picnic in the garden', starts_on: d(19), ends_on: d(19), start_time: '11:00', end_time: '13:00', notes: 'Bring a blanket; we’ll provide lemonade.', created_by: head },
+    { school_id: o.school, kind: 'event', title: 'Toddler music morning', classroom_id: o.rooms.toddlers, starts_on: d(8), ends_on: d(8), start_time: '10:00', end_time: '10:45', created_by: head },
+    { school_id: o.school, kind: 'deadline', title: 'Re-enrollment forms due', starts_on: d(25), ends_on: d(25), created_by: head },
+  ]), 'calendar');
+
+  // Conferences: six Primary times next week (Mira booked), and a past one with a shared summary.
+  let day = d(7);
+  while ([0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay())) day = addDays(day, 1);
+  const first = localToUtc(day, '15:00', TZ).getTime();
+  const slots = check(await db.from('conference_slots').insert(Array.from({ length: 6 }, (_, i) => ({
+    school_id: o.school, classroom_id: o.rooms.primary, guide_id: lead, starts_at: new Date(first + i * 25 * 60000).toISOString(), minutes: 20, location: 'Primary classroom',
+  }))).select('id, starts_at').order('starts_at'), 'slots');
+  const mira = kid('Mira');
+  if (mira && slots[1]) {
+    check(await db.from('conference_slots').update({ child_id: mira.id, booked_by: o.parent, booked_at: hoursAgo(30),
+      family_questions: 'How is Mira doing with friends? And what can we do at home to support her reading?' }).eq('id', slots[1].id), 'booking');
+    const past = check(await db.from('conference_slots').insert({
+      school_id: o.school, classroom_id: o.rooms.primary, guide_id: lead, starts_at: localToUtc(weekdaysBack(o.today, 25), '15:30', TZ).toISOString(),
+      minutes: 20, location: 'Primary classroom', child_id: mira.id, booked_by: o.parent, booked_at: hoursAgo(24 * 40),
+    }).select('id').single(), 'past conference');
+    check(await db.from('conference_notes').insert({ slot_id: past.id, notes: 'Parents mentioned bedtime has been hard since the new baby. Watch for tiredness in the afternoon.' }), 'conference notes');
+    check(await db.from('conference_summaries').insert({ slot_id: past.id, shared: true,
+      summary: 'We talked about how Mira has settled into the Primary classroom and her love of the Sensorial materials. She chooses her work confidently and is starting to show interest in letters and sounds.',
+      next_steps: 'At school: Sandpaper Letters and the first Moveable Alphabet lessons. At home: read together daily and play “I spy” with beginning sounds.' }), 'conference summary');
   }
 }

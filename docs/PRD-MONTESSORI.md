@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft for review with the owner of Bright Star Children's Montessori. **M1 built**: see [§6.1](#61-build-status) |
+| **Status** | Draft for review with the owner of Bright Star Children's Montessori. **M1 and M2 built**: see [§6.1](#61-build-status) |
 | **Owner** | Product (KidHub) |
 | **Reviewers** | Head of school / owner, lead guides, one assistant guide, two families |
 | **Related** | [COMMERCIALIZATION.md](COMMERCIALIZATION.md) (roadmap), [MIGRATION.md](MIGRATION.md) (switching), [PACKET-GENERATOR.md](PACKET-GENERATOR.md) (F16, built), [README](../README.md) |
@@ -173,6 +173,30 @@ Summary of the capabilities that decide a Montessori evaluation. ✅ offered · 
 | F17.1, F17.2 Lesson coverage | ◐ Dashboard reminder per school for children with no new presentation in N school days (default 10), for heads and guides, never families; only for classrooms that use lesson records. The Lessons page also notes areas with few presentations in the last 30 days, for staff planning only |
 
 Tested by database tests (row-level security for curriculum, lesson records, observations and their photos; the milestone move; prerequisite and role checks) and browser walkthroughs as director, guide (including at phone width) and parent with neither update, with only 0004, and with both.
+
+**M2 is built** (December 29, 2026; database update [`0006_montessori_reports.sql`](../supabase/migrations/0006_montessori_reports.sql)) and is in the demo at Bright Star. What each M2 requirement covers:
+
+| Requirement | Status |
+|---|---|
+| F5.1 Weekly plan per child · F5.3 staff-only | ✅ **Weekly plans**: per child, per week, added from "Ready for next" suggestions or any lesson; "carry over" brings last week's unrecorded plans forward. Families never see plans. Small-group plans are not built (plan each child) |
+| F5.2 Plans in quick capture | ✅ Quick record lists "Planned this week" first; one tap records it and it leaves the list |
+| F6.1, F6.2 Portfolio | ✅ **Portfolio & reports** (the family's former Milestones page): lessons by area in plain language, "try at home" ideas, shared observations with photos, and published reports, across years. Videos are not built (F4.8) |
+| F6.3 Portfolio PDF for a date range | ✅ Staff (child page) and families (full access only) |
+| F7.1 Report templates per program level · F7.6 no grades | ✅ Sections per area (narrative plus Presented/Practicing/Mastered lists), free sections and a family note. Templates warn about rating scales; report text highlights grading, comparison and diagnostic wording, and sending a flagged report needs a deliberate confirmation |
+| F7.2 Auto-assembled draft | ✅ Lessons per area for the term, and a choice of up to six shared, approved photos from the term |
+| F7.3 AI draft | ✅ On request only, from this child's lessons and shared observations (never private notes or other children), following §8; marked as an AI draft until a person edits it. Needs `ANTHROPIC_API_KEY`; rate-limited |
+| F7.4 Workflow with comments | ✅ Draft → Ready for review → Approved → Published; only the head of school approves and publishes (enforced in the database) |
+| F7.5 Family reading and PDF; immutable once published | ✅ Published reports can't be changed or deleted; a correction is a new version |
+| F7.7 Completion per classroom | ✅ On **Progress reports** for heads of school |
+| F8.1 Conference slots | ◐ Staff offer times (in person or a video link in the location); families book, add questions and cancel (rebooking is cancel + book). Reminders are not built (no email/notifications yet) |
+| F8.2 Prep packet | ✅ Family questions, reports, a portfolio link, four months of lessons, shared observations and notes from home |
+| F8.3 Conference notes | ✅ Private notes (staff only) plus a shared summary with next steps that the family sees once shared |
+| F9.1, F9.3 Home journal | ✅ Families post a note and a photo (JPEG/PNG/WebP/GIF); guides see "From home" on the dashboard and the child page; only the child's school staff and full-access family see them |
+| F9.2 "Try at home" | ✅ (built in M1, shown in the portfolio) |
+| F10.1 Events · F10.2 Family view and private calendar link | ✅ School-wide or per classroom; event, closure, conference window and deadline. Each family gets a private calendar link for phone calendars (school-wide and their own children's classrooms only), which they can reset |
+| F10.3 Closures as announcements, billing skips | ❌ Not built (P2) |
+
+Tested by database tests (row-level security and the database checks on reports, plans, home notes and their photos, calendar feeds and conference booking) and browser walkthroughs as director, guide and parent, both before `0006` is run (every new page explains the update and nothing else breaks) and after.
 
 **Out of scope for now:** Elementary-specific features beyond the curriculum library (e.g. student-facing work journals), accreditation reporting for AMI/AMS, standards-alignment certification, assessments and scoring. *(Admissions moved into scope as F18 after the competitive review: both msphere and Illumine include it.)*
 

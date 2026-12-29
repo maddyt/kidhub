@@ -29,3 +29,15 @@ export async function uploadObservationPhoto(supabase: SupabaseClient, schoolId:
   if (error) throw new Error(`Photo upload failed: ${error.message}`);
   return path;
 }
+
+/** Raster photo types families may upload (no SVG, which can carry scripts). */
+export const FAMILY_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/gif'];
+
+/** A family's photo for the home journal: `${school}/home/${child}/…`, the only place storage lets families write. */
+export async function uploadHomePhoto(supabase: SupabaseClient, schoolId: string, childId: string, file: File): Promise<string> {
+  const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'image/gif': 'gif' } as Record<string, string>)[file.type] ?? 'jpg';
+  const path = `${schoolId}/home/${childId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from('media').upload(path, file, { contentType: file.type });
+  if (error) throw new Error(`Photo upload failed: ${error.message}`);
+  return path;
+}

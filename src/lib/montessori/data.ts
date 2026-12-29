@@ -18,8 +18,8 @@ export interface RecordRow {
 /** True when a query failed because 0004_montessori.sql hasn't been run on this database yet. */
 export function isMissingSchema(error: { code?: string; message?: string } | null | undefined): boolean {
   if (!error) return false;
-  return error.code === '42P01' || error.code === '42703' || error.code === 'PGRST205' || error.code === 'PGRST204'
-    || /does not exist|could not find the (table|.*column)/i.test(error.message ?? '');
+  return error.code === '42P01' || error.code === '42703' || error.code === 'PGRST205' || error.code === 'PGRST204' || error.code === 'PGRST200'
+    || /does not exist|could not find the (table|.*column)|could not find a relationship/i.test(error.message ?? '');
 }
 
 export const MIGRATION_NOTE = 'Montessori features need the database updates in supabase/migrations/: 0004_montessori.sql, then 0005_montessori_details.sql. Run each in the Supabase SQL editor, then reload this page.';
