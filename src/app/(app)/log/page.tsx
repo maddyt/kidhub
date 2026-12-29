@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { requireStaff } from '@/lib/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { loadToday, isPresent } from '@/lib/data/today.ts';
@@ -24,7 +25,8 @@ export default async function LogPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Care log" subtitle={`${formatDate(t.today)} · log once, it appears in each child’s daily report`} />
+      <PageHeader title="Care log" subtitle={`${formatDate(t.today)} · log once, it appears in each child’s daily report`}
+        actions={<Link href="/log/day" className="btn-secondary btn-sm">Room day view</Link>} />
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="card lg:col-span-3">
           <LogForm rooms={t.classrooms.map((r) => ({ id: r.id, name: r.name }))}

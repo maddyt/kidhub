@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { noPhotoChildren, noPhotoMessage } from '@/lib/ops/common.ts';
 import { requireStaff } from '@/lib/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { uploadPhoto } from '@/lib/data/media.ts';
@@ -39,6 +40,7 @@ export async function logActivity(_: ActionResult, form: FormData): Promise<Acti
   const hasPhoto = file instanceof File && file.size > 0;
   if (type === 'photo' && !hasPhoto) return { error: 'Choose a photo to share.' };
   if (hasPhoto && file.size > 7 * 1024 * 1024) return { error: 'Photos must be under 7 MB.' };
+  if (hasPhoto) { const no = await noPhotoChildren(supabase, childIds); if (no.length) return { error: noPhotoMessage(no) }; }
   const needsApproval = hasPhoto && ctx.school.require_photo_approval && !ctx.isAdmin;
 
   // Milestones are observations (0004_montessori.sql): the text is stored once, shared with each child's

@@ -5,7 +5,10 @@ import { isDemoAccount } from '@/lib/security/mfa.ts';
 import { PageHeader, Field, Badge, Notice } from '@/components/ui.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
-import { updateName, changePassword, disableMfa } from './actions.ts';
+import { FamilyPin } from '@/components/ops/FamilyPin.tsx';
+import { updateName, changePassword, disableMfa, setLanguage } from './actions.ts';
+import { userLanguage } from '@/lib/ops/common.ts';
+import { LANGUAGES } from '@/lib/i18n/languages.ts';
 
 export const metadata = { title: 'Account' };
 
@@ -15,9 +18,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const supabase = await supabaseServer();
   const { data: profile } = await supabase.from('profiles').select('full_name, phone').eq('id', ctx.userId).single();
   const demo = isDemoAccount(ctx.email);
+  const language = await userLanguage(supabase, ctx.userId);
   return (
     <div className="max-w-xl space-y-5">
       <PageHeader title="Your account" subtitle={ctx.email} />
+      {ctx.isFamily && <FamilyPin supabase={supabase} ctx={ctx} />}
       {sp.mfa === 'on' && <Notice>Two-step verification is on. You’ll enter a code from your app each time you sign in.</Notice>}
       {sp.recovery && <Notice tone="amber">Choose a new password below to finish resetting it.</Notice>}
       {demo && <Notice tone="amber">This is a shared demo account. Password and security changes are disabled.</Notice>}
@@ -28,6 +33,18 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <Field label="Name"><input name="full_name" defaultValue={profile?.full_name ?? ''} required className="input" /></Field>
           <Field label="Phone"><input name="phone" defaultValue={profile?.phone ?? ''} className="input" /></Field>
           <div><SubmitButton disabled={demo}>Save</SubmitButton></div>
+        </ActionForm>
+      </section>
+
+      <section className="card">
+        <h2 className="h2 mb-1">Language</h2>
+        <p className="muted mb-3 text-sm">Read the school’s messages, announcements and observations in your language. Translations are made by a computer, so check anything important with the school.</p>
+        <ActionForm action={setLanguage} className="flex flex-wrap items-end gap-3">
+          <Field label="Translate into"><select name="language" defaultValue={language ?? ''} className="input">
+            <option value="">No translation (English)</option>
+            {Object.entries(LANGUAGES).map(([code, l]) => <option key={code} value={code}>{l.native} · {l.english}</option>)}
+          </select></Field>
+          <SubmitButton className="btn-secondary">Save</SubmitButton>
         </ActionForm>
       </section>
 

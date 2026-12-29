@@ -6,6 +6,7 @@ import { ratioStatus } from './ratios.ts';
 import { dayIn, timeIn, addDays } from './time.ts';
 import { money } from './billing.ts';
 import { coverageGaps } from './montessori.ts';
+import { HEALTH_LABEL, type HealthKind } from './forms.ts';
 
 export type Severity = 'critical' | 'warning' | 'info';
 export type Category = 'safety' | 'care' | 'learning' | 'billing' | 'compliance' | 'family';
@@ -35,6 +36,10 @@ export interface Snapshot {
     /** Children with any lesson record recently: their classrooms count as using lesson records. */
     recentlyRecorded: string[];
   };
+  /** Children's health records per school and required kind (0007_operations.sql); absent before it. */
+  health?: { school_id: string; kind: string; missing: number; expired: number; expiring: number }[];
+  /** Unsigned forms past their due date, per school (0007_operations.sql). */
+  overdueForms?: { school_id: string; count: number }[];
 }
 
 const SEVERITY_ORDER: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };
@@ -127,6 +132,22 @@ export function buildAlerts(s: Snapshot): Alert[] {
       title: `${c.staff_name}'s ${c.name} expires soon`, detail: `Expires ${c.expires_on}.`, href: '/staff',
     });
   }
+
+  // Compliance: children's health records missing, expired or expiring (one alert per school and kind).
+  for (const h of s.health ?? []) {
+    const label = HEALTH_LABEL[h.kind as HealthKind] ?? h.kind;
+    const parts = [h.missing && `${h.missing} missing`, h.expired && `${h.expired} expired`, h.expiring && `${h.expiring} expiring within 30 days`].filter(Boolean);
+    const total = h.missing + h.expired + h.expiring;
+    alerts.push({
+      id: `health:${h.school_id}:${h.kind}`, severity: h.missing || h.expired ? 'warning' : 'info', category: 'compliance', school_id: h.school_id,
+      title: `${total} child${total > 1 ? 'ren need' : ' needs'} a current ${label.toLowerCase()}`,
+      detail: `${parts.join(', ')}.`, href: '/health',
+    });
+  }
+  for (const f of s.overdueForms ?? []) if (f.count > 0) alerts.push({
+    id: `forms:${f.school_id}`, severity: 'info', category: 'family', school_id: f.school_id,
+    title: `${f.count} form${f.count > 1 ? 's are' : ' is'} overdue`, detail: 'Families haven’t signed them by the due date.', href: '/forms',
+  });
 
   // Family: things waiting on a director.
   for (const p of s.pendingPhotos) if (p.count > 0) alerts.push({

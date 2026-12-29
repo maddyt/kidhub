@@ -6,6 +6,7 @@ import { formatTime } from '@/lib/domain/time.ts';
 import { PageHeader, Empty, Badge } from '@/components/ui.tsx';
 import { reviewPhoto } from './actions.ts';
 import { setVideoApproval } from '../children/actions.ts';
+import { Media } from '@/components/Media.tsx';
 
 export const metadata = { title: 'Approvals' };
 
@@ -40,7 +41,7 @@ export default async function ApprovalsPage() {
         {items.length === 0 ? <Empty>No photos waiting.</Empty> : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => (
             <li key={p.id} className="rounded-lg border border-rule p-2">
-              {p.path && urls.get(p.path) && <img src={urls.get(p.path)} alt="" className="aspect-video w-full rounded object-cover" />}
+              <Media path={p.path} url={urls.get(p.path)} className="aspect-video w-full rounded object-cover" />
               <div className="mt-1 text-sm font-medium">{p.who} · {formatTime(p.at, ctx.school.timezone)}{p.kind === 'observation' && <span className="muted font-normal"> · observation</span>}</div>
               {p.note && <div className="muted line-clamp-3 text-xs">{p.note}</div>}
               <div className="mt-2 flex gap-2">

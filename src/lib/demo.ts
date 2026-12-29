@@ -7,3 +7,6 @@ export const DEMO_ACCOUNTS = [
   { key: 'grandparent', email: 'grandpa.demo@example.com', name: 'Ravi Shah', label: 'Grandparent', blurb: 'Video-only sub-user' },
 ] as const;
 export type DemoKey = (typeof DEMO_ACCOUNTS)[number]['key'];
+
+/** The demo parent's front-door kiosk PIN at Bright Star (fictional demo data). */
+export const DEMO_KIOSK_PIN = '135790';

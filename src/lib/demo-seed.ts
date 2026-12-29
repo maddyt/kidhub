@@ -3,10 +3,13 @@
 // check-ins and care entries, invoices, cameras and messages. Used by the "Set up demo" page
 // (/demo/setup) and by `npm run seed:demo`. Safe to re-run: it replaces the previous demo.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { DEMO_ACCOUNTS } from './demo.ts';
+import { DEMO_ACCOUNTS, DEMO_KIOSK_PIN } from './demo.ts';
 import { dayIn, dayBounds, addDays, localToUtc, mondayOf } from './domain/time.ts';
 import { assembleSummary, defaultSections, defaultTerms, type ReportContent } from './domain/reports.ts';
 import { installStarter } from './montessori/install.ts';
+import { createHash } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
+import { STARTER_FORMS } from './domain/forms.ts';
 
 const ORG = 'Bright Star Children’s Montessori (demo)';
 const SCHOOL_1 = 'Bright Star Children’s Montessori';
@@ -252,7 +255,110 @@ export async function seedDemo(db: SupabaseClient, password: string): Promise<{ 
     });
   }
 
+  await seedOperations(db, { school: brightStar, today, now, parent: id.parent, director: id.director, kids: kids.filter((k) => k.school_id === brightStar),
+    preschool: room(brightStar, 'Preschool') });
+
   return { children: kids.length };
+}
+
+/** A small grayscale PNG of a handwritten-looking squiggle, for the demo's signed forms. */
+function signaturePng(seed: number): string {
+  const w = 240, h = 70, raw = Buffer.alloc((w + 1) * h, 255);
+  for (let y = 0; y < h; y++) raw[y * (w + 1)] = 0; // filter byte "none" per row
+  const dot = (x: number, y: number) => { for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const X = Math.round(x) + dx, Y = Math.round(y) + dy; if (X >= 0 && X < w && Y >= 0 && Y < h) raw[Y * (w + 1) + 1 + X] = 30; } };
+  for (let t = 0; t < 1; t += 0.0015) dot(15 + t * 205, 38 + Math.sin(t * (18 + seed) + seed) * 14 * Math.sin(t * 3.1) - (t > 0.8 ? (t - 0.8) * 40 : 0));
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    let c = ~0; for (const b of body) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(~c >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 0;
+  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  return `data:image/png;base64,${png.toString('base64')}`;
+}
+
+/**
+ * Operations (0007_operations.sql): forms with a few signed, health records with gaps for the dashboard,
+ * check-in questions and the demo parent's PIN, and an admissions pipeline. Skipped before 0007 is run.
+ */
+async function seedOperations(db: SupabaseClient, o: {
+  school: string; today: string; now: Date; parent: string; director: string; preschool: string;
+  kids: { id: string; first_name: string; last_name: string; classroom_id: string | null }[];
+}) {
+  const probe = await db.from('form_templates').select('id').limit(1);
+  if (probe.error) return;
+  const kid = (first: string) => o.kids.find((k) => k.first_name === first)!;
+  const hoursAgo = (h: number) => new Date(o.now.getTime() - h * 3600e3).toISOString();
+
+  // Forms: the four ready-made ones; the field trip goes to Preschool, photo consent to everyone.
+  const forms = check(await db.from('form_templates').insert(STARTER_FORMS.map((f) => ({ school_id: o.school, ...f, fields: f.fields, created_by: o.director })))
+    .select('id, kind, title, fields'), 'forms');
+  const trip = forms.find((f) => f.kind === 'permission')!, photo = forms.find((f) => f.kind === 'photo_consent')!;
+  const preschool = o.kids.filter((k) => k.classroom_id === o.preschool);
+  const tripReqs = check(await db.from('form_requests').insert(preschool.map((k) => ({ school_id: o.school, form_id: trip.id, child_id: k.id, due_on: addDays(o.today, 5), requested_by: o.director, created_at: hoursAgo(72) })))
+    .select('id, child_id'), 'trip requests');
+  const photoReqs = check(await db.from('form_requests').insert(o.kids.map((k) => ({ school_id: o.school, form_id: photo.id, child_id: k.id, due_on: addDays(o.today, -3), requested_by: o.director, created_at: hoursAgo(24 * 20) })))
+    .select('id, child_id'), 'photo requests');
+  const sign = async (req: { id: string; child_id: string }, f: typeof trip, answers: Record<string, string>, signer: string, at: number, seed: number) =>
+    check(await db.from('form_responses').insert({ request_id: req.id, school_id: o.school, child_id: req.child_id, kind: f.kind, form_title: f.title, fields: f.fields,
+      answers, signature_name: signer, signature_image: signaturePng(seed), signed_by: null, signer_name: signer, signed_at: hoursAgo(at) }), 'signed form');
+  // Mira's field trip form is left for the demo parent to sign.
+  const tripSigners: Record<string, string> = { Lucy: 'Linh Nguyen', Ezra: 'Dana Cohen', Hazel: 'Tom Wright' };
+  for (const r of tripReqs) { const k = o.kids.find((x) => x.id === r.child_id)!; if (tripSigners[k.first_name]) await sign(r, trip, { may_attend: 'yes', notes: k.first_name === 'Lucy' ? 'Please pack her sun hat.' : '' }, tripSigners[k.first_name], 20 + k.first_name.length, k.first_name.length); }
+  // Photo consent: most families said yes; Owen's family said no (so his photos can't be posted); a few haven't answered.
+  for (const r of photoReqs) {
+    const k = o.kids.find((x) => x.id === r.child_id)!;
+    if (['Ava', 'Mateo', 'Kai', 'Nora'].includes(k.first_name)) continue;
+    const consent = k.first_name === 'Owen' ? 'no' : 'yes';
+    const signer = k.last_name === 'Shah' ? 'Priya Shah' : `${k.first_name === 'Owen' ? 'Rachel' : 'Parent'} ${k.last_name}`;
+    await sign(r, photo, { consent }, signer, 24 * 15 - k.first_name.length, k.first_name.length + 3);
+    await db.from('children').update({ photo_consent: consent === 'yes' }).eq('id', k.id);
+  }
+
+  // Health records: immunizations and a physical are required; a few are missing, expiring or expired.
+  check(await db.from('schools').update({ required_health: ['immunization', 'physical'], checkin_questions: [
+    'Has your child had a fever of 100.4°F or higher in the last 24 hours?',
+    'Has your child vomited or had diarrhea in the last 24 hours?',
+  ], admissions_open: true, admissions_intro: 'Thank you for your interest in Bright Star! Tell us a little about your family. We’ll reply within two school days and invite you for a tour.' }).eq('id', o.school), 'school settings');
+  const health: Record<string, unknown>[] = [];
+  o.kids.forEach((k, i) => {
+    if (k.first_name !== 'Leo') health.push({ school_id: o.school, child_id: k.id, kind: 'immunization', title: 'Immunization record', issued_on: addDays(o.today, -150 - i), expires_on: null, added_by: o.director });
+    if (!['Leo', 'Isla'].includes(k.first_name)) {
+      const expires = k.first_name === 'Noah' ? addDays(o.today, -6) : k.first_name === 'Hazel' ? addDays(o.today, 18) : addDays(o.today, 200 + i * 3);
+      health.push({ school_id: o.school, child_id: k.id, kind: 'physical', title: 'Annual physical', issued_on: addDays(expires, -365), expires_on: expires, added_by: k.last_name === 'Shah' ? o.parent : o.director });
+    }
+  });
+  health.push({ school_id: o.school, child_id: kid('Zoe').id, kind: 'allergy_plan', title: 'Peanut allergy action plan', issued_on: addDays(o.today, -40), expires_on: addDays(o.today, 325), notes: 'EpiPen in the front office.', added_by: o.director });
+  check(await db.from('health_records').insert(health), 'health records');
+
+  // Check-in: the demo parent's PIN, and some of this morning's arrivals came through the kiosk.
+  await db.from('family_pins').insert({ profile_id: o.parent, school_id: o.school, pin_hash: createHash('sha256').update(`${o.school}:${DEMO_KIOSK_PIN}`).digest('hex') });
+  await db.from('attendance').update({ check_in_method: 'kiosk' }).eq('school_id', o.school).eq('day', o.today).in('child_id', o.kids.filter((_, i) => i % 3 === 0).map((k) => k.id));
+
+  // Admissions: inquiries at every stage, tour times next week (one booked), a ranked waitlist.
+  const start = (months: number) => addDays(o.today, months * 30);
+  const apps = check(await db.from('applicants').insert([
+    { school_id: o.school, stage: 'inquiry', child_first: 'Sofia', child_last: 'Alvarez', birth_date: addDays(o.today, -365 * 3 - 40), desired_start: start(3), program: 'Preschool', parent_name: 'Carmen Alvarez', email: 'carmen.alvarez@example.com', phone: '555-0110', message: 'We are moving to the area in the spring. Do you have part-time places?', created_at: hoursAgo(5) },
+    { school_id: o.school, stage: 'inquiry', child_first: 'Benji', child_last: 'Okafor', birth_date: addDays(o.today, -300), desired_start: start(2), program: 'Infants', parent_name: 'Ada Okafor', email: 'ada.okafor@example.com', created_at: hoursAgo(30) },
+    { school_id: o.school, stage: 'tour', child_first: 'Hana', child_last: 'Sato', birth_date: addDays(o.today, -365 * 2 - 100), desired_start: start(1), program: 'Toddlers', parent_name: 'Yuki Sato', email: 'yuki.sato@example.com', created_at: hoursAgo(24 * 6) },
+    { school_id: o.school, stage: 'offer', child_first: 'Leah', child_last: 'Friedman', birth_date: addDays(o.today, -365 * 3 - 200), desired_start: start(1), program: 'Preschool', parent_name: 'Ben Friedman', email: 'ben.friedman@example.com', created_at: hoursAgo(24 * 21) },
+    { school_id: o.school, stage: 'waitlist', waitlist_rank: 1000, child_first: 'Max', child_last: 'Becker', birth_date: addDays(o.today, -400), desired_start: start(4), program: 'Toddlers', parent_name: 'Anna Becker', email: 'anna.becker@example.com', created_at: hoursAgo(24 * 40) },
+    { school_id: o.school, stage: 'waitlist', waitlist_rank: 2000, child_first: 'Ruby', child_last: 'Lam', birth_date: addDays(o.today, -200), desired_start: start(5), program: 'Infants', parent_name: 'Kevin Lam', email: 'kevin.lam@example.com', created_at: hoursAgo(24 * 35) },
+  ]).select('id, child_first'), 'applicants');
+  const app = (first: string) => apps.find((a) => a.child_first === first)!.id;
+  const nextWeek = mondayOf(addDays(o.today, 7));
+  const slots = check(await db.from('tour_slots').insert([
+    { school_id: o.school, starts_at: localToUtc(nextWeek, '09:30', TZ).toISOString(), minutes: 30, capacity: 3 },
+    { school_id: o.school, starts_at: localToUtc(addDays(nextWeek, 2), '09:30', TZ).toISOString(), minutes: 30, capacity: 3 },
+    { school_id: o.school, starts_at: localToUtc(addDays(nextWeek, 3), '15:30', TZ).toISOString(), minutes: 45, capacity: 2 },
+  ]).select('id'), 'tour slots');
+  check(await db.from('tour_bookings').insert({ applicant_id: app('Hana'), slot_id: slots[0].id }), 'tour booking');
+  check(await db.from('applicant_notes').insert([
+    { applicant_id: app('Leah'), author_id: o.director, body: 'Lovely tour. Offered a 5-day Primary place starting next month; waiting to hear back.', created_at: hoursAgo(24 * 7) },
+    { applicant_id: app('Max'), author_id: o.director, body: 'Needs full-time toddler place. Sibling of a former student.', created_at: hoursAgo(24 * 40) },
+  ]), 'applicant notes');
 }
 
 /** n school days (Mon–Fri) before `day`. */

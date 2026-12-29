@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-const PUBLIC = ['/login', '/signup', '/join', '/api/cron', '/demo', '/forgot', '/auth', '/api/calendar-feed'];
+const PUBLIC = ['/login', '/signup', '/join', '/api/cron', '/demo', '/forgot', '/auth', '/api/calendar-feed', '/kiosk', '/apply', '/templates'];
 
 /**
  * Content-Security-Policy with a per-request nonce: only scripts Next.js renders with that nonce (and the
  * chunks they load) can run, so injected script tags are blocked. Next.js reads the nonce from this header.
  */
-function contentSecurityPolicy(nonce: string) {
+function contentSecurityPolicy(nonce: string, embeddable = false) {
   const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   const supabaseWs = supabase.replace(/^http/, 'ws');
   const dev = process.env.NODE_ENV !== 'production';
@@ -21,7 +21,8 @@ function contentSecurityPolicy(nonce: string) {
     `connect-src 'self' ${supabase} ${supabaseWs} https:`,
     `media-src 'self' blob: https:`,
     `worker-src 'self' blob:`,
-    `frame-ancestors 'none'`,
+    // Only the public admissions form may be embedded in a school's own website.
+    embeddable ? `frame-ancestors https: http://localhost:*` : `frame-ancestors 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
     `object-src 'none'`,
@@ -32,7 +33,7 @@ function contentSecurityPolicy(nonce: string) {
 // Refreshes the Supabase session cookie on every request, sends signed-out users to /login, and sets the CSP.
 export async function middleware(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const csp = contentSecurityPolicy(nonce);
+  const csp = contentSecurityPolicy(nonce, /^\/apply\/[0-9a-f-]{36}\/?$/i.test(request.nextUrl.pathname));
   request.headers.set('x-nonce', nonce);
   request.headers.set('content-security-policy', csp);
   const withCsp = (res: NextResponse) => { res.headers.set('content-security-policy', csp); return res; };

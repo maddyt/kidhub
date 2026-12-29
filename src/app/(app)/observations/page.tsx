@@ -4,13 +4,16 @@ import { supabaseServer } from '@/lib/supabase/server.ts';
 import { loadCurriculum, schoolLevels, isMissingSchema, MIGRATION_NOTE } from '@/lib/montessori/data.ts';
 import { loadRoom, kidLabel } from '@/lib/montessori/classroom.ts';
 import { signPhotos } from '@/lib/data/media.ts';
-import { SUGGESTED_TAGS } from '@/lib/domain/montessori.ts';
+import { SUGGESTED_TAGS, INFANT_TAGS } from '@/lib/domain/montessori.ts';
 import { PageHeader, Field, Notice, Empty, Badge } from '@/components/ui.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { ChildPicker } from '@/components/ChildPicker.tsx';
 import { Icon } from '@/components/icons.tsx';
 import { addObservation, setShared, deleteObservation } from './actions.ts';
+import { Media } from '@/components/Media.tsx';
+import { VideoPicker } from '@/components/VideoPicker.tsx';
+import { isVideoPath } from '@/lib/domain/media-kind.ts';
 
 export const metadata = { title: 'Observations' };
 
@@ -59,14 +62,17 @@ export default async function ObservationsPage({ searchParams }: { searchParams:
         <h2 className="h2 mb-3">New observation</h2>
         <ActionForm action={addObservation} resetOnSuccess className="grid gap-3">
           <ChildPicker kids={children.map((c) => ({ id: c.id, label: kidLabel(c) }))} preselect={child ? [child.id] : []} />
-          <Field label="Photo (optional)">
-            <input name="photo" type="file" accept="image/*" capture="environment" className="input py-1.5" />
-          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Photo (optional)">
+              <input name="photo" type="file" accept="image/*" capture="environment" className="input py-1.5" />
+            </Field>
+            <Field label="Or a video clip (up to 60 seconds)"><VideoPicker schoolId={ctx.school.id} /></Field>
+          </div>
           <Field label="What did you observe?"><textarea name="body" rows={3} required maxLength={5000} className="input" placeholder="Describe what the child did and said, without judgement." /></Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tags (comma-separated)">
-              <input name="tags" list="obs-tags" className="input" placeholder="concentration, independence" />
-              <datalist id="obs-tags">{SUGGESTED_TAGS.map((t) => <option key={t} value={t} />)}</datalist>
+              <input name="tags" list="obs-tags" className="input" placeholder={level === 'nido' || level === 'toddler' ? 'movement, language' : 'concentration, independence'} />
+              <datalist id="obs-tags">{(level === 'nido' || level === 'toddler' ? [...INFANT_TAGS, ...SUGGESTED_TAGS] : SUGGESTED_TAGS).map((t) => <option key={t} value={t} />)}</datalist>
             </Field>
             <Field label="Related lesson (optional)">
               <select name="lesson_id" className="input" defaultValue="">
@@ -100,7 +106,7 @@ export default async function ObservationsPage({ searchParams }: { searchParams:
         {(obs.data ?? []).length === 0 ? <Empty>No observations yet.</Empty> : (
           <ul className="divide-y divide-rule">{(obs.data ?? []).map((o: any) => (
             <li key={o.id} className="flex gap-3 py-3">
-              {o.media_path && urls.get(o.media_path) && <img src={urls.get(o.media_path)} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" />}
+              <Media path={o.media_path} url={urls.get(o.media_path)} className={isVideoPath(o.media_path) ? 'w-48 shrink-0 rounded-lg' : 'h-20 w-20 shrink-0 rounded-lg object-cover'} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
                   {(kidsOf.get(o.id) ?? []).map((k) => <Link key={k} href={`${base}${base.includes('?') ? '&' : '?'}child=${k}`} className="font-medium text-ink hover:underline">{kidName.get(k) ?? 'Child'}</Link>)}

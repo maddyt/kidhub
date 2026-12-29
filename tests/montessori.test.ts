@@ -68,11 +68,11 @@ test('tags are trimmed, lower-cased and de-duplicated', () => {
   assert.deepEqual(parseTags(' Concentration, independence ,concentration,, '), ['concentration', 'independence']);
 });
 
-test('starter curriculum: Primary and Toddler, unique names, every lesson described for families', () => {
-  assert.deepEqual(starterLevels().sort(), ['primary', 'toddler']);
+test('starter curriculum: Nido, Toddler and Primary, unique names, every lesson described for families', () => {
+  assert.deepEqual(starterLevels().sort(), ['nido', 'primary', 'toddler']);
   for (const level of starterLevels()) {
     const areas = starterFor(level);
-    assert.ok(areas.length >= 5);
+    assert.ok(areas.length >= (level === 'nido' ? 4 : 5));
     assert.equal(new Set(areas.map((a) => a.name)).size, areas.length);
     for (const a of areas) {
       assert.equal(new Set(a.lessons.map((l) => l.name)).size, a.lessons.length, `${a.name} has duplicate lessons`);

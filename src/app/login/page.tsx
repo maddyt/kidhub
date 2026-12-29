@@ -3,7 +3,7 @@ import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { Field, Notice } from '@/components/ui.tsx';
 import { env } from '@/lib/env.ts';
-import { DEMO_ACCOUNTS } from '@/lib/demo.ts';
+import { DEMO_ACCOUNTS, DEMO_KIOSK_PIN } from '@/lib/demo.ts';
 import { LogoIcon } from '@/components/icons.tsx';
 import { login, demoLogin } from './actions.ts';
 
@@ -48,7 +48,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </button>
             ))}
           </form>
-          <p className="muted mt-3 text-center text-xs"><Link href="/demo/setup" className="underline">Set up or reset demo data</Link></p>
+          <p className="muted mt-3 text-center text-xs">Trying the front-door kiosk? As the director, open Attendance → Front-door check-in and create a kiosk link; the parent’s PIN is {DEMO_KIOSK_PIN}.</p>
+          <p className="muted mt-1 text-center text-xs"><Link href="/demo/setup" className="underline">Set up or reset demo data</Link></p>
         </div>
       )}
     </div>

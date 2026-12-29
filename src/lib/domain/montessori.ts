@@ -150,6 +150,9 @@ export function parseTags(raw: string): string[] {
 
 /** Suggested observation tags: developmental domains plus Montessori-specific ones. */
 export const SUGGESTED_TAGS = ['concentration', 'independence', 'social', 'language', 'fine motor', 'gross motor', 'emotional', 'grace and courtesy', 'repetition', 'choice of work'];
+/** Extra tags for infant and toddler rooms (PRD F14.2). */
+export const INFANT_TAGS = ['movement', 'language', 'care of self', 'toileting learning', 'eating', 'sleep', 'separation'];
+export const isInfantRoom = (ageGroup: string | null | undefined) => ageGroup === 'infant' || ageGroup === 'toddler';
 
 /** "2½–4 yrs" style label for a lesson's typical age range in months, or null. */
 export function ageRangeLabel(min: number | null | undefined, max: number | null | undefined): string | null {

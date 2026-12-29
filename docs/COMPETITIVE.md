@@ -26,7 +26,7 @@
 ## 1. The short version
 
 - **Both competitors are "one Montessori platform for the whole school":** record keeping (the Presented/Working/Mastered progress matrix and observations), daily care, family app, admissions, tuition billing with online payments, forms, and native iOS/Android apps. Illumine markets it as "Replace 5 Tools with 1. Purpose-Built for Montessori."
-- **KidHub matches them on daily operations**: attendance with approved-pickup checks, care logs, daily reports, messaging, billing records, staff, multi-school dashboards, security. **Its Montessori record keeping is new** (December 29, 2026): a curriculum library with a starter list and prerequisites, lesson records with a progress matrix and a one-tap phone screen, and observations with photos that are private unless shared ([PRD §6.1](PRD-MONTESSORI.md#61-build-status)). **Reporting and families followed the same day** (PRD milestone M2): weekly lesson plans, portfolios with PDF export, progress reports with an AI first draft and head-of-school approval, conferences with prep packets, a family home journal and a school calendar. KidHub now covers the Montessori record-keeping core the others sell; licensed curriculum content, native apps and online payments remain the gaps.
+- **KidHub matches them on daily operations**: attendance with approved-pickup checks, care logs, daily reports, messaging, billing records, staff, multi-school dashboards, security. **Its Montessori record keeping is new** (December 29, 2026): a curriculum library with a starter list and prerequisites, lesson records with a progress matrix and a one-tap phone screen, and observations with photos that are private unless shared ([PRD §6.1](PRD-MONTESSORI.md#61-build-status)). **Reporting and families followed the same day** (PRD milestone M2): weekly lesson plans, portfolios with PDF export, progress reports with an AI first draft and head-of-school approval, conferences with prep packets, a family home journal and a school calendar. **Operations followed** (milestone M3): forms with e-signature, health records with expiry alerts, a front-door kiosk and phone check-in, video clips, admissions with tours and a waitlist, CSV import, printables and message translation. KidHub now covers what the others sell for Montessori schools; licensed curriculum content, native apps, online payments and email/SMS delivery remain the gaps.
 - **Things I previously described as KidHub advantages are not unique.** Illumine lists **live video access** for parents and **multi-site dashboards**, and msphere supports **multiple campuses**. KidHub's real differences are narrower:
   - **Privacy controls enforced in the database:** per-room camera viewing windows, video approval per family member, expiring video links, two-step verification, and an audit log.
   - **Explainable safety alerts:** ratios, overdue care, missed check-outs, expired certifications.
@@ -102,12 +102,12 @@ Live video doesn't appear on any of these three pages, which keeps KidHub's priv
 |---|---|---|---|
 | Attendance | ✅ staff check-in/out | ✅ | ✅ |
 | Approved-pickup check at checkout | ✅ server-enforced | ? | ? |
-| Family self check-in | ❌ | ✅ **kiosk, geofence and parent** check-in | ✅ **QR + geofence** |
+| Family self check-in | ✅ kiosk with family PINs and health questions, daily QR code for phones (no geofence) | ✅ **kiosk, geofence and parent** check-in | ✅ **QR + geofence** |
 | Emergency roster | ◐ printable roster planned | ✅ | ? |
 | Meals, naps, diapers, bottles, incidents | ✅ multi-child logging | ✅ | ✅ "daily updates" |
 | Care timers (diaper/bottle overdue) | ✅ | ? | ? |
 | Photos | ✅ with director approval | ✅ | ✅ |
-| Videos in the family feed | ❌ | ✅ | ✅ |
+| Videos in the family feed | ◐ clips up to 60 s on observations | ✅ | ✅ |
 | Volunteer coordination | ❌ | ✅ | ? |
 
 ### 3.3 Families
@@ -116,10 +116,10 @@ Live video doesn't appear on any of these three pages, which keeps KidHub's priv
 |---|---|---|---|
 | Daily report / journal | ✅ daily report timeline | ✅ weekly journal | ✅ |
 | Two-way messaging | ✅ realtime per-child thread | ✅ | ✅ |
-| Message translation | ❌ | ? | ✅ **15–20+ languages** |
+| Message translation | ✅ 16 languages, on request (messages, announcements, observations) | ? | ✅ **15–20+ languages** |
 | Newsletters | ◐ announcements | ? | ✅ newsletters and campaigns |
 | School calendar | ✅ per classroom, with a private phone-calendar link per family | ✅ | ? |
-| Forms and consents | ❌ | ✅ | ✅ enrollment packets with e-signature |
+| Forms and consents | ✅ form builder, drawn e-signature, unchangeable signed PDFs, photo consent enforced | ✅ | ✅ enrollment packets with e-signature |
 | Online tuition payments, autopay | ❌ (payments recorded manually) | ✅ **Stripe**, autopay | ✅ autopay, **automatic late fees** |
 | Live classroom video | ✅ per-room, per-time windows, family approval, expiring links, view log | ❌ not mentioned | ✅ "Live Video Access" (controls not described) |
 | Grandparent / video-only access | ✅ | ? | ? |
@@ -128,16 +128,16 @@ Live video doesn't appear on any of these three pages, which keeps KidHub's priv
 
 | Feature | KidHub | msphere | Illumine |
 |---|---|---|---|
-| Admissions: inquiries, tours, applications | ❌ | ✅ public interest page, tours, application review | ✅ inquiry CRM, tours, waitlist, automated follow-ups |
-| Waitlist | ◐ child status only | ✅ (applicants kept off the roster) | ✅ |
+| Admissions: inquiries, tours, applications | ✅ embeddable inquiry page, tour booking, stages, notes, enrol (no automated emails) | ✅ public interest page, tours, application review | ✅ inquiry CRM, tours, waitlist, automated follow-ups |
+| Waitlist | ✅ ranked applicants kept off the roster | ✅ (applicants kept off the roster) | ✅ |
 | Tuition plans, split payers | ✅ recurring, split between parents | ✅ recurring tuition plans | ✅ incl. **subsidies, discounts, financial aid** |
 | Year-end statements | ✅ | ? | ? |
 | Staff time and ratios | ✅ clock-in by room, timesheet CSV, live ratio check | ◐ "staff coordination" | ✅ **staff scheduling**, timesheets, ratios |
-| Health forms, immunizations with expiry | ❌ (staff certifications only) | ? | ✅ |
+| Health forms, immunizations with expiry | ✅ required records per school, expiry alerts, family uploads | ? | ✅ |
 | Licensing compliance | ◐ ratio, check-out and certification alerts | ? | ✅ "Ratios and licensing compliance" |
 | Leadership dashboards | ✅ multi-school "Today" + alerts | ✅ curriculum coverage heatmaps, logging cadence, "WOW scores", "at-risk student watchlists" | ✅ "50+ reports and multi-site dashboards", Enterprise command center |
 | Multiple campuses | ✅ owner sees every school | ✅ per-campus roster, school-wide billing | ✅ |
-| Data migration service | ◐ guide only ([MIGRATION.md](MIGRATION.md)) | ? | ✅ white-glove, "4 hours" |
+| Data migration service | ◐ CSV import of lesson history and observations, with undo, plus a guide ([MIGRATION.md](MIGRATION.md)) | ? | ✅ white-glove, "4 hours" |
 
 ### 3.5 AI
 
@@ -204,18 +204,18 @@ These both competitors have; without them KidHub loses a Montessori evaluation r
 | 2 | Conference / progress reports from records | PRD F7–F8 (M2) | **Built** December 29, 2026 |
 | 3 | Online payments and autopay | COMMERCIALIZATION §6.2 | Note **automatic late fees** and **subsidy/financial-aid** support as requirements |
 | 4 | Native iOS/Android apps | COMMERCIALIZATION §6.1 | — |
-| 5 | Forms and e-signature | PRD F11 | Add **health forms and immunizations with expiry alerts** |
-| 6 | Family self check-in | PRD F12 | Add **geofence** check-in alongside kiosk/QR |
-| 7 | Admissions (interest page, tours, applications, waitlist) | Was **out of scope** in the PRD | **Moved into scope** as PRD F18 |
+| 5 | Forms and e-signature | PRD F11 | **Built** December 29, 2026, with health records and expiry alerts |
+| 6 | Family self check-in | PRD F12 | Kiosk and QR **built** December 29, 2026; geofence still to do |
+| 7 | Admissions (interest page, tours, applications, waitlist) | PRD F18 | **Built** December 29, 2026 |
 
 ### 5.2 Should-haves (competitive parity)
 
 | Gap | Change made to the plan |
 |---|---|
-| Video clips in the feed | PRD F13 (already planned) |
+| Video clips in the feed | PRD F13 (built in M3: clips on observations) |
 | Voice capture for observations | Added to PRD F4.4 (was "where supported", now P1 with AI transcription) |
 | AI drafts for families and weekly leadership summaries | PRD F7.3 plus new F17.5 (weekly summary for heads of school) |
-| Message translation for families | New PRD F19 |
+| Message translation for families | PRD F19 (built in M3) |
 | Per-school terminology | PRD F1 (already planned) |
 | School calendar | PRD F10 (built in M2) |
 | Circle Time and volunteer coordination | Noted as P2 under PRD F5 |

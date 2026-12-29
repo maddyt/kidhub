@@ -4,6 +4,7 @@ import type { Snapshot } from '../domain/alerts.ts';
 import { dayIn, dayBounds, addDays } from '../domain/time.ts';
 import type { School } from '../context.ts';
 import { resolveSettings } from '../domain/montessori.ts';
+import { healthSummary } from '../domain/forms.ts';
 
 /** Load everything the alert rules need for `schools`, as the current user (RLS applies). */
 export async function loadSnapshot(supabase: SupabaseClient, schools: School[], now = new Date()): Promise<Snapshot> {
@@ -30,7 +31,7 @@ export async function loadSnapshot(supabase: SupabaseClient, schools: School[], 
       .eq('video_approved', false).in('child.school_id', ids),
   ]);
 
-  const lessons = await loadLessonCoverage(supabase, schools, now);
+  const [lessons, ops] = await Promise.all([loadLessonCoverage(supabase, schools, now), loadOperations(supabase, schools, now)]);
   // Observation photos waiting for approval count with the others (none before 0004_montessori.sql).
   const obsPending = await supabase.from('observations').select('school_id').in('school_id', ids).eq('approved', false);
 
@@ -55,6 +56,30 @@ export async function loadSnapshot(supabase: SupabaseClient, schools: School[], 
       school_id: one<any>(g.child)?.school_id, child_id: g.child_id, guardian_name: one<any>(g.profile)?.full_name || 'A family member',
     })),
     ...(lessons ? { lessons } : {}),
+    ...(ops && children.data ? { health: healthSummary(children.data, ops.records, ops.required, ops.today), overdueForms: ops.overdueForms } : {}),
+  };
+}
+
+/** Health records and overdue forms for the alert rules. Undefined before 0007_operations.sql is run. */
+async function loadOperations(supabase: SupabaseClient, schools: School[], now: Date) {
+  const ids = schools.map((s) => s.id);
+  const today = dayIn(schools[0]?.timezone ?? 'UTC', now);
+  const [req, recs, reqs] = await Promise.all([
+    supabase.from('schools').select('id, required_health').in('id', ids),
+    supabase.from('health_records').select('child_id, kind, expires_on').in('school_id', ids).limit(20000),
+    supabase.from('form_requests').select('school_id, due_on, form_responses(id)').in('school_id', ids).lt('due_on', today).limit(5000),
+  ]);
+  if (req.error || recs.error) return undefined;
+  const overdue = new Map<string, number>();
+  for (const r of (reqs.data ?? []) as any[]) {
+    const signed = Array.isArray(r.form_responses) ? r.form_responses.length > 0 : !!r.form_responses;
+    if (!signed) overdue.set(r.school_id, (overdue.get(r.school_id) ?? 0) + 1);
+  }
+  return {
+    today,
+    required: new Map((req.data ?? []).map((s: any) => [s.id as string, (s.required_health ?? []) as string[]])),
+    records: recs.data ?? [],
+    overdueForms: [...overdue].map(([school_id, count]) => ({ school_id, count })),
   };
 }
 

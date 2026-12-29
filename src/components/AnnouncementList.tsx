@@ -1,8 +1,9 @@
 import { Badge, Empty } from './ui.tsx';
+import { Translate } from './Translate.tsx';
 
 export interface Announcement { id: string; kind: string; title: string; body: string; created_at: string; school?: string }
 
-export function AnnouncementList({ items, onDelete }: { items: Announcement[]; onDelete?: (form: FormData) => Promise<void> }) {
+export function AnnouncementList({ items, onDelete, lang }: { items: Announcement[]; onDelete?: (form: FormData) => Promise<void>; lang?: string | null }) {
   if (!items.length) return <Empty>No announcements.</Empty>;
   return (
     <ul className="space-y-3">{items.map((a) => (
@@ -15,6 +16,7 @@ export function AnnouncementList({ items, onDelete }: { items: Announcement[]; o
           <span className="text-xs text-muted">{new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{a.school ? ` · ${a.school}` : ''}</span>
         </div>
         <p className="mt-1 whitespace-pre-wrap text-sm">{a.body}</p>
+        <Translate kind="announcement" id={a.id} lang={lang} />
         {onDelete && <form action={onDelete} className="mt-2"><input type="hidden" name="id" value={a.id} /><button className="text-xs text-muted hover:text-danger">delete</button></form>}
       </li>
     ))}</ul>

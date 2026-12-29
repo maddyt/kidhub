@@ -68,5 +68,18 @@ export class FlowDoc {
     if (caption) this.small(caption);
   }
 
+  /** One image (e.g. a signature) up to maxW x maxH points, left-aligned. Returns false if it can't be embedded. */
+  image(bytes: Uint8Array, maxW: number, maxH: number): boolean {
+    try {
+      if (!canEmbedImage(bytes)) return false;
+      const d = dims(bytes), k = Math.min(maxW / d.width, maxH / d.height), iw = d.width * k, ih = d.height * k;
+      this.need(ih + 6);
+      this.y -= ih;
+      this.page.image(M, this.y, iw, ih, bytes);
+      this.space(4);
+      return true;
+    } catch { return false; }
+  }
+
   save(): Uint8Array { return this.doc.save(); }
 }

@@ -2,11 +2,14 @@ import { requireFamily } from '@/lib/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { loadFamilyChildren } from '@/lib/data/family.ts';
 import { signPhotos } from '@/lib/data/media.ts';
+import { Translate } from '@/components/Translate.tsx';
+import { userLanguage } from '@/lib/ops/common.ts';
 import { resolveSettings, type LessonStatus } from '@/lib/domain/montessori.ts';
 import { formatDate, dayIn, addDays } from '@/lib/domain/time.ts';
 import { latestVersions } from '@/lib/domain/reports.ts';
 import { PageHeader, Badge, Empty } from '@/components/ui.tsx';
 import { Icon } from '@/components/icons.tsx';
+import { Media } from '@/components/Media.tsx';
 
 export const metadata = { title: 'Portfolio & reports' };
 
@@ -49,6 +52,7 @@ export default async function Milestones() {
     }))),
   ].sort((a, b) => b.at.localeCompare(a.at));
   const urls = await signPhotos(supabase, items.map((i) => i.photo));
+  const lang = await userLanguage(supabase, ctx.userId);
   const name = new Map(kids.map((k) => [k.id, k.first_name]));
 
   // Lessons, for children at Montessori schools.
@@ -115,11 +119,12 @@ export default async function Milestones() {
           <h2 className="h2 mb-2">Observations & photos</h2>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((a) => (
             <li key={a.key} className="card p-2">
-              {a.photo && urls.get(a.photo) && <img src={urls.get(a.photo)} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />}
+              <Media path={a.photo} url={a.photo ? urls.get(a.photo) : undefined} className="aspect-[4/3] w-full rounded-lg object-cover" />
               <div className="p-1">
                 <div className="flex items-center justify-between text-xs text-muted"><span>{name.get(a.child_id)}</span><span>{formatDate(a.at.slice(0, 10)).replace(/^\w+, /, '')}</span></div>
                 {a.kind === 'observation' && <div className="mt-1 flex flex-wrap gap-1">{(a.tags.length ? a.tags : ['observation']).map((t) => <Badge key={t} tone="brand"><Icon name="sprout" /> {t}</Badge>)}</div>}
                 {a.note && <p className="mt-1 text-sm">{a.note}</p>}
+                {a.note && a.kind === 'observation' && <Translate kind="observation" id={a.key.split(':')[0]} lang={lang} />}
               </div>
             </li>
           ))}</ul>

@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { PageHeader } from '@/components/ui.tsx';
 import { Thread, type Msg } from './Thread.tsx';
+import { userLanguage } from '@/lib/ops/common.ts';
 
 export const metadata = { title: 'Messages' };
 
@@ -28,7 +29,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ childId
     <div className="mx-auto max-w-3xl space-y-3">
       <Link href={isStaffHere ? '/messages' : '/family/messages'} className="muted hover:underline">← All conversations</Link>
       <PageHeader title={`${child.first_name} ${child.last_name}`} subtitle={`Conversation between ${child.first_name}’s family and ${school?.name ?? 'the school'} staff`} />
-      <Thread childId={childId} schoolId={child.school_id} me={ctx.userId} initial={((msgs ?? []) as Msg[]).reverse()} names={names} tz={school?.timezone ?? 'UTC'} />
+      <Thread childId={childId} schoolId={child.school_id} me={ctx.userId} initial={((msgs ?? []) as Msg[]).reverse()} names={names} tz={school?.timezone ?? 'UTC'} lang={await userLanguage(supabase, ctx.userId)} />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft for review with the owner of Bright Star Children's Montessori. **M1 and M2 built**: see [§6.1](#61-build-status) |
+| **Status** | Draft for review with the owner of Bright Star Children's Montessori. **M1, M2 and M3 built**: see [§6.1](#61-build-status) |
 | **Owner** | Product (KidHub) |
 | **Reviewers** | Head of school / owner, lead guides, one assistant guide, two families |
 | **Related** | [COMMERCIALIZATION.md](COMMERCIALIZATION.md) (roadmap), [MIGRATION.md](MIGRATION.md) (switching), [PACKET-GENERATOR.md](PACKET-GENERATOR.md) (F16, built), [README](../README.md) |
@@ -197,6 +197,24 @@ Tested by database tests (row-level security for curriculum, lesson records, obs
 | F10.3 Closures as announcements, billing skips | ❌ Not built (P2) |
 
 Tested by database tests (row-level security and the database checks on reports, plans, home notes and their photos, calendar feeds and conference booking) and browser walkthroughs as director, guide and parent, both before `0006` is run (every new page explains the update and nothing else breaks) and after.
+
+**M3 is built** (December 29, 2026; database update [`0007_operations.sql`](../supabase/migrations/0007_operations.sql)) and is in the demo at Bright Star. What each M3 requirement covers:
+
+| Requirement | Status |
+|---|---|
+| F11 Forms and e-signature | ✅ **Forms & health**: a form builder (short and long text, choice, date, yes/no, checkbox; required questions), four ready-made forms (enrollment, field trip, medication, photo consent), sent to a classroom or every child with a due date, a completion list per form, and reminders sent as messages (no email yet). Families fill in and sign on their phone with a typed name and a drawn signature. A signed form can never be changed (enforced in the database) and downloads as a PDF with the signature and a SHA-256 fingerprint of its content. A "no" on the photo-consent form blocks photos and video clips of that child |
+| F11.4 Health records | ✅ Immunizations, physicals, allergy plans and medication records with issue and expiry dates and an optional document (PDF or photo). The director picks which ones every child needs; **Health records** shows who is missing or expired, and the dashboard alerts on missing, expired and expiring-within-30-days records. Families add their own from **Health records** |
+| F12.1 Kiosk | ✅ **Attendance → Front-door check-in**: a director creates a link for the tablet by the door (no sign-in on the tablet; links can be removed). Each full-access guardian gets their own 6-digit PIN (Account). Up to six health questions are asked before each check-in; any "yes" stops it. After 10 wrong PINs in 15 minutes the kiosk refuses PINs for a while. Pickup is recorded under the guardian's name, and Attendance refreshes itself |
+| F12.2 Phone check-in | ✅ The kiosk (and the setup page, for printing) shows a QR code that changes daily; families scan it and check in from their own signed-in phone |
+| F12.4 Geofence | ❌ Not built (P2) |
+| F13 Video clips | ◐ Observations can carry one clip of up to 60 seconds and 50 MB instead of a photo, uploaded straight from the teacher's phone to storage, following the photo-approval and photo-consent rules. Clips are not compressed or transcoded (keep them short), are left out of PDFs, and the care log still takes photos only |
+| F14 Infant and toddler | ✅ A Nido (infant) starter curriculum, infant and toddler tags (movement, language, care of self, toileting learning…), and **Care log → Room day view**: each child's bottles, diapers, sleep and meals beside the day's observations |
+| F15 Import | ✅ **Import** (directors): lesson history or observations from a CSV (Transparent Classroom, a spreadsheet, another app). Columns are guessed and can be changed; a preview lists unknown children, unreadable dates or statuses and unmatched lessons, which can be skipped or added to an "Imported" area. Each import can be undone in one step. Photos are not imported |
+| F16 Printables | ✅ **Printables**: progress matrix, observation log, daily care sheet and conference template, filled from records or blank with names; the browser prints them or saves a PDF. Blank versions are public at `/templates` |
+| F18 Admissions | ✅ **Admissions** (directors): a public inquiry page (also embeddable in the school's website), a private status page where the family books or cancels a tour, stages from inquiry to enrolled, notes, tour times with places, a ranked waitlist, places per classroom, and **Enroll**, which adds the child and makes the family's join link. Automated follow-up emails are not built |
+| F19 Translation | ◐ Each person chooses a language (16 offered) in Account; announcements, messages and shared observations then get a **Translate** button, labelled machine-translated, with the original kept. Translations are made on request and kept per person. Needs `ANTHROPIC_API_KEY`. Progress reports and the app's own menus are not translated |
+
+Tested by database tests (row-level security and the database checks on forms and signatures, photo consent, health records and documents, kiosk PINs and lockout, phone codes, admissions, imports and translations, and re-running the update) and browser walkthroughs as director, guide, parent and a signed-out visitor, both before `0007` is run (every new page explains the update and nothing else breaks) and after.
 
 **Out of scope for now:** Elementary-specific features beyond the curriculum library (e.g. student-facing work journals), accreditation reporting for AMI/AMS, standards-alignment certification, assessments and scoring. *(Admissions moved into scope as F18 after the competitive review: both msphere and Illumine include it.)*
 

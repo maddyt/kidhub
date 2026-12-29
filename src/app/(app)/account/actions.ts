@@ -1,4 +1,6 @@
 'use server';
+import { isLanguage } from '@/lib/i18n/languages.ts';
+import { isMissingSchema } from '@/lib/montessori/data.ts';
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
@@ -42,4 +44,16 @@ export async function disableMfa(_: ActionResult): Promise<ActionResult> {
   }
   revalidatePath('/account');
   return { ok: true, message: 'Two-step verification is off.' };
+}
+
+/** The language to translate the school's messages into (PRD F19). Empty means no translation. */
+export async function setLanguage(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const ctx = await requireUser();
+  const lang = String(form.get('language') ?? '');
+  if (lang && !isLanguage(lang)) return { error: 'Choose a language from the list.' };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.from('profiles').update({ language: lang || null }).eq('id', ctx.userId);
+  if (error) return { error: isMissingSchema(error) ? 'Translation isn’t switched on at your school yet.' : error.message };
+  revalidatePath('/', 'layout');
+  return { ok: true, message: lang ? 'Saved. Look for “Translate” under messages, announcements and observations.' : 'Saved.' };
 }

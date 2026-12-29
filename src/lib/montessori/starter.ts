@@ -110,7 +110,39 @@ const TODDLER: StarterArea[] = [
   ] },
 ];
 
-const STARTERS: Partial<Record<ProgramLevel, StarterArea[]>> = { primary: PRIMARY, toddler: TODDLER };
+// Nido (birth to walking, about 0–15 months): the areas follow how infant guides usually record development.
+const NIDO: StarterArea[] = [
+  { name: 'Movement', lessons: [
+    { name: 'Movement mat', family: 'Free time on a low mat to stretch, roll and reach, with a mirror nearby.' },
+    { name: 'Rolling over', family: 'Rolling from back to tummy and back again, in the baby’s own time.' },
+    { name: 'Reaching and grasping', family: 'Reaching for and holding rattles and simple grasping toys.' },
+    { name: 'Sitting', family: 'Sitting up without help, reached on their own rather than propped.' },
+    { name: 'Crawling', family: 'Moving across the floor to reach something interesting.' },
+    { name: 'Pulling to stand', family: 'Pulling up on a low bar or sturdy furniture.' },
+    { name: 'Walking with the push cart', family: 'First steps behind a weighted push cart.' },
+  ] },
+  { name: 'Visual and Hand', lessons: [
+    { name: 'Black-and-white mobile', family: 'A high-contrast mobile for the youngest babies to focus on.' },
+    { name: 'Interlocking discs', family: 'Holding, turning and mouthing two linked discs.' },
+    { name: 'Egg in a cup', family: 'Lifting a wooden egg out of a cup and putting it back.' },
+    { name: 'Ball tracker', family: 'Watching a ball roll down a ramp, then making it roll.' },
+    { name: 'Pulling a ribbon', family: 'Pulling a ribbon or scarf out of a container.' },
+  ] },
+  { name: 'Language', lessons: [
+    { name: 'Talking during care', family: 'Describing what we are doing during feeding, changing and dressing.' },
+    { name: 'Songs and rhymes', family: 'Hearing the same songs and rhymes every day.' },
+    { name: 'Baskets of real objects', family: 'Exploring a small basket of everyday objects while hearing their names.' },
+    { name: 'Picture books', family: 'Looking at simple books with clear, realistic pictures.' },
+  ] },
+  { name: 'Care of Self', lessons: [
+    { name: 'Weaning table', family: 'Eating at a small table and chair with a real cup and spoon.' },
+    { name: 'Drinking from a small glass', family: 'Practicing with a tiny glass, a little water at a time.' },
+    { name: 'Helping with dressing', family: 'Pushing an arm through a sleeve, lifting a foot for a sock.' },
+    { name: 'Toileting learning', family: 'The first steps toward using the toilet, such as being changed standing up.' },
+  ] },
+];
+
+const STARTERS: Partial<Record<ProgramLevel, StarterArea[]>> = { nido: NIDO, toddler: TODDLER, primary: PRIMARY };
 
 export const starterLevels = () => Object.keys(STARTERS) as ProgramLevel[];
 export const starterFor = (level: ProgramLevel): StarterArea[] => STARTERS[level] ?? [];

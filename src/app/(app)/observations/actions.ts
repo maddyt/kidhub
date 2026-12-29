@@ -1,5 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { noPhotoChildren, noPhotoMessage } from '@/lib/ops/common.ts';
+import { isOwnVideoPath } from '@/lib/domain/media-kind.ts';
 import { requireMontessori } from '@/lib/montessori/context.ts';
 import { supabaseServer } from '@/lib/supabase/server.ts';
 import { isMissingSchema, MIGRATION_NOTE } from '@/lib/montessori/data.ts';
@@ -28,10 +30,18 @@ export async function addObservation(_: ActionResult, form: FormData): Promise<A
   const hasPhoto = file instanceof File && file.size > 0;
   if (hasPhoto && file.size > 7 * 1024 * 1024) return { error: 'Photos must be under 7 MB.' };
   if (hasPhoto && !/^image\//.test(file.type || 'image/')) return { error: 'Choose a photo.' };
+  // A video clip was already uploaded by the browser (VideoPicker); only accept this school's own clip paths.
+  const video = str(form, 'video_path');
+  if (video && !isOwnVideoPath(video, ctx.school.id)) return { error: 'Please choose the video again.' };
+  if (video && hasPhoto) return { error: 'Add a photo or a video, not both.' };
   // A shared photo waits for a director when the school requires photo approval.
-  const needsApproval = hasPhoto && ctx.school.require_photo_approval && !ctx.isAdmin;
+  const needsApproval = (hasPhoto || !!video) && ctx.school.require_photo_approval && !ctx.isAdmin;
   const supabase = await supabaseServer();
-  let media_path: string | null = null;
+  if (hasPhoto || video) {
+    const no = await noPhotoChildren(supabase, children);
+    if (no.length) { if (video) await supabase.storage.from('media').remove([video]); return { error: noPhotoMessage(no) }; }
+  }
+  let media_path: string | null = video || null;
   if (hasPhoto) {
     try { media_path = await uploadObservationPhoto(supabase, ctx.school.id, file as File); }
     catch (e) { return { error: e instanceof Error ? e.message : 'Photo upload failed.' }; }

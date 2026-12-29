@@ -16,6 +16,7 @@ import { Icon } from '@/components/icons.tsx';
 import { ChildProgress } from '@/components/montessori/ChildProgress.tsx';
 import { ChildReports } from '@/components/montessori/ChildReports.tsx';
 import { FromHome } from '@/components/montessori/FromHome.tsx';
+import { ChildRecords } from '@/components/ops/ChildRecords.tsx';
 import { resolveSettings } from '@/lib/domain/montessori.ts';
 import { updateChild, addPickup, removePickup, inviteGuardian, deleteInvite, setVideoApproval, removeGuardian } from '../actions.ts';
 
@@ -62,6 +63,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
       {montessori.enabled && <ChildProgress supabase={supabase} child={child} orgId={ctx.school.org_id} m={montessori} tz={ctx.school.timezone} />}
       {montessori.enabled && <ChildReports supabase={supabase} childId={id} today={today} />}
       <FromHome supabase={supabase} schoolId={ctx.school.id} tz={ctx.school.timezone} childId={id} />
+      <ChildRecords supabase={supabase} childId={id} today={today} tz={tz} viewerId={ctx.userId} canAdd />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card">

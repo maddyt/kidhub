@@ -1,10 +1,12 @@
 'use client';
+import { Translate } from '@/components/Translate.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/browser.ts';
 
 export interface Msg { id: string; sender_id: string; body: string; created_at: string }
 
-export function Thread({ childId, schoolId, me, initial, names, tz }: {
+export function Thread({ childId, schoolId, me, initial, names, tz, lang }: {
+  lang?: string | null;
   childId: string; schoolId: string; me: string; initial: Msg[]; names: Record<string, string>; tz: string;
 }) {
   const [msgs, setMsgs] = useState(initial);
@@ -51,6 +53,7 @@ export function Thread({ childId, schoolId, me, initial, names, tz }: {
               <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${mine ? 'bg-brand text-white' : 'bg-canvas'}`}>
                 {!mine && <div className="text-xs font-semibold opacity-70">{names[m.sender_id] ?? 'Someone'}</div>}
                 <div className="whitespace-pre-wrap">{m.body}</div>
+                {!mine && !m.id.startsWith('tmp') && <Translate kind="message" id={m.id} lang={lang} />}
                 <div className={`mt-0.5 text-[10px] ${mine ? 'text-white/70' : 'text-muted'}`}>{fmt(m.created_at)}</div>
               </div>
             </div>

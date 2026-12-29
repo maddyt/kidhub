@@ -5,6 +5,7 @@ import { loadToday, isPresent } from '@/lib/data/today.ts';
 import { loadAuthorizedPickups } from '@/lib/data/people.ts';
 import { formatTime, formatDate, ageLabel } from '@/lib/domain/time.ts';
 import { PageHeader, Badge, Avatar, Empty } from '@/components/ui.tsx';
+import { AutoRefresh } from '@/components/AutoRefresh.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { Icon } from '@/components/icons.tsx';
@@ -30,7 +31,9 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Attendance" subtitle={`${formatDate(t.today)} · ${presentCount} of ${t.children.length} here`} />
+      <AutoRefresh seconds={30} />
+      <PageHeader title="Attendance" subtitle={`${formatDate(t.today)} · ${presentCount} of ${t.children.length} here`}
+        actions={<Link href="/attendance/front-door" className="btn-secondary btn-sm">Front-door check-in</Link>} />
 
       {(stale ?? []).length > 0 && (
         <div className="card border-danger/40">

@@ -8,6 +8,7 @@ import { PageHeader, Avatar, Badge } from '@/components/ui.tsx';
 import { DailyReportView } from '@/components/DailyReportView.tsx';
 import { AnnouncementList } from '@/components/AnnouncementList.tsx';
 import { Icon } from '@/components/icons.tsx';
+import { userLanguage } from '@/lib/ops/common.ts';
 
 export const metadata = { title: 'Home' };
 
@@ -21,11 +22,17 @@ export default async function FamilyHome({ searchParams }: { searchParams: Promi
   const today = dayIn(tz);
   const day = /^\d{4}-\d{2}-\d{2}$/.test(sp.day ?? '') && sp.day! <= today ? sp.day! : today;
 
-  const [{ data: ann }, { data: att }, reports] = await Promise.all([
+  const lang = await userLanguage(supabase, ctx.userId);
+  const fullIds = kids.filter((k) => k.access === 'full').map((k) => k.id);
+  const [{ data: ann }, { data: att }, reports, forms] = await Promise.all([
     supabase.from('announcements').select('id, kind, title, body, created_at').in('school_id', schoolIds).gte('created_at', addDays(today, -14)).order('created_at', { ascending: false }).limit(5),
     supabase.from('attendance').select('child_id, check_in_at, check_out_at, picked_up_by, dropped_off_by').in('child_id', kids.map((k) => k.id)).eq('day', day),
     Promise.all(kids.map((k) => (k.access === 'full' ? loadDailyReport(supabase, k.id, day, k.timezone) : null))),
+    // Forms waiting to be signed (none before 0007_operations.sql: the error is ignored).
+    fullIds.length ? supabase.from('form_requests').select('id, form_responses(id), form:form_templates(archived)').in('child_id', fullIds) : Promise.resolve({ data: [] as any[] }),
   ]);
+  const toSign = ((forms.data ?? []) as any[]).filter((r) => !(Array.isArray(r.form_responses) ? r.form_responses.length : r.form_responses)
+    && !(Array.isArray(r.form) ? r.form[0]?.archived : r.form?.archived)).length;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -36,7 +43,13 @@ export default async function FamilyHome({ searchParams }: { searchParams: Promi
           {day !== today && <Link href="/family" className="btn-secondary btn-sm">Today</Link>}
         </div>} />
 
-      {(ann ?? []).length > 0 && <AnnouncementList items={(ann ?? []).slice(0, 2)} />}
+      {toSign > 0 && (
+        <Link href="/family/forms" className="card flex items-center justify-between gap-3 border-warn/40 bg-warn/5 hover:bg-warn/10">
+          <span className="flex items-center gap-2 font-medium"><Icon name="form" /> {toSign} form{toSign > 1 ? 's' : ''} to fill in and sign</span>
+          <span className="text-sm text-brand underline">Open forms</span>
+        </Link>
+      )}
+      {(ann ?? []).length > 0 && <AnnouncementList items={(ann ?? []).slice(0, 2)} lang={lang} />}
 
       {kids.map((k, i) => {
         const a = (att ?? []).find((x) => x.child_id === k.id);

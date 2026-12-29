@@ -5,6 +5,8 @@ import { currentStatuses, statusKey, STATUS_TONE, isProgramLevel, readyForNext, 
 import { signPhotos } from '@/lib/data/media.ts';
 import { formatDate, dayIn } from '@/lib/domain/time.ts';
 import { Badge, Empty } from '@/components/ui.tsx';
+import { Media } from '@/components/Media.tsx';
+import { isVideoPath } from '@/lib/domain/media-kind.ts';
 
 /** A child's lessons by area (current status, newest first) and recent observations, for staff. */
 export async function ChildProgress({ supabase, child, orgId, m, tz }: {
@@ -85,7 +87,7 @@ export async function ChildProgress({ supabase, child, orgId, m, tz }: {
             <div className="label">Recent observations</div>
             <ul className="space-y-2 text-sm">{(obs ?? []).map((o: any) => (
               <li key={o.id} className="flex gap-2">
-                {o.media_path && urls.get(o.media_path) && <img src={urls.get(o.media_path)} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />}
+                <Media path={o.media_path} url={urls.get(o.media_path)} className={isVideoPath(o.media_path) ? 'w-32 shrink-0 rounded' : 'h-12 w-12 shrink-0 rounded object-cover'} />
                 <div><span className="muted text-xs">{formatDate(dayIn(tz, new Date(o.observed_at))).replace(/^\w+, /, '')} · {o.shared_with_family ? (o.approved ? 'shared' : 'shared once photo is approved') : 'private'}</span> {o.body}</div>
               </li>
             ))}</ul>

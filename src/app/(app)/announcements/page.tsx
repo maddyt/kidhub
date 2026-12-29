@@ -4,6 +4,7 @@ import { PageHeader, Field } from '@/components/ui.tsx';
 import { ActionForm } from '@/components/ActionForm.tsx';
 import { SubmitButton } from '@/components/SubmitButton.tsx';
 import { AnnouncementList } from '@/components/AnnouncementList.tsx';
+import { userLanguage } from '@/lib/ops/common.ts';
 import { postAnnouncement, deleteAnnouncement } from './actions.ts';
 
 export const metadata = { title: 'Announcements' };
@@ -34,7 +35,7 @@ export default async function AnnouncementsPage() {
           </ActionForm>
         </section>
       )}
-      <AnnouncementList items={data ?? []} onDelete={ctx.isAdmin ? deleteAnnouncement : undefined} />
+      <AnnouncementList items={data ?? []} onDelete={ctx.isAdmin ? deleteAnnouncement : undefined} lang={await userLanguage(supabase, ctx.userId)} />
     </div>
   );
 }
